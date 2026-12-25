@@ -1,343 +1,680 @@
 
-/************************************************************
- * OLIVEIRA ENERGIA - BIBLIOTECA DE MODELOS DE OS
- * Banco de dados: Google Sheets
- ************************************************************/
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca de Modelos de OS | Oliveira Energia</title>
 
-const CONFIG = {
-  PLANILHA_ID: "11OXWNpgCtbXlt1xzAfYGy1FFxPDVw2pIuGDiZHIKOSw",
-  ABA: "MODELOS_OS"
-};
-
-const CABECALHOS = [
-  "ID",
-  "CODIGO",
-  "DESCRICAO_OS",
-  "DESCRICAO_SUB_OS",
-  "SERVICO_REALIZADO",
-  "ATUALIZADO_EM"
-];
-
-/************************************************************
- * 1. INICIALIZAR E CONFIGURAR A PLANILHA
- ************************************************************/
-
-function inicializar() {
-  const planilha = SpreadsheetApp.openById(CONFIG.PLANILHA_ID);
-
-  PropertiesService.getScriptProperties()
-    .setProperty("PLANILHA_ID", CONFIG.PLANILHA_ID);
-
-  let aba = planilha.getSheetByName(CONFIG.ABA);
-
-  if (!aba) {
-    aba = planilha.insertSheet(CONFIG.ABA);
-  }
-
-  configurarAba(aba);
-
-  SpreadsheetApp.flush();
-
-  Logger.log("PLANILHA CONFIGURADA COM SUCESSO!");
-  Logger.log("ENDEREÇO: " + planilha.getUrl());
-  Logger.log("ABA: " + aba.getName());
-
-  return planilha.getUrl();
+<style>
+:root {
+  --verde: #16834b;
+  --verde-escuro: #0d5f36;
+  --fundo: #f1f3f4;
+  --cinza: #e3e7e9;
+  --texto: #263238;
+  --branco: #fff;
+  --vermelho: #c0392b;
 }
 
-/************************************************************
- * 2. CONFIGURAR CABEÇALHOS E FORMATAÇÃO
- ************************************************************/
-
-function configurarAba(aba) {
-
-  if (aba.getMaxColumns() < 6) {
-    aba.insertColumnsAfter(
-      aba.getMaxColumns(),
-      6 - aba.getMaxColumns()
-    );
-  }
-
-  aba.getRange(1, 1, 1, 6).setValues([CABECALHOS]);
-
-  aba.getRange("A1:F1")
-    .setBackground("#438b35")
-    .setFontColor("#ffffff")
-    .setFontWeight("bold")
-    .setFontSize(10)
-    .setHorizontalAlignment("center")
-    .setVerticalAlignment("middle");
-
-  aba.setRowHeight(1, 38);
-  aba.setFrozenRows(1);
-
-  aba.setColumnWidth(1, 240);
-  aba.setColumnWidth(2, 110);
-  aba.setColumnWidth(3, 300);
-  aba.setColumnWidth(4, 300);
-  aba.setColumnWidth(5, 400);
-  aba.setColumnWidth(6, 170);
-
-  const filtro = aba.getFilter();
-
-  if (filtro) {
-    filtro.remove();
-  }
-
-  aba.getRange(1, 1, aba.getMaxRows(), 6).createFilter();
-
-  if (aba.getMaxRows() > 1) {
-    aba.getRange(2, 1, aba.getMaxRows() - 1, 6)
-      .setVerticalAlignment("top")
-      .setWrap(true);
-
-    aba.getRange(2, 6, aba.getMaxRows() - 1, 1)
-      .setNumberFormat("dd/MM/yyyy HH:mm:ss");
-  }
-
-  SpreadsheetApp.flush();
+* {
+  box-sizing: border-box;
 }
 
-/************************************************************
- * 3. ACESSAR A PLANILHA
- ************************************************************/
-
-function obterPlanilha() {
-  return SpreadsheetApp.openById(CONFIG.PLANILHA_ID);
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
 }
 
-function obterAba() {
-  const planilha = obterPlanilha();
-  let aba = planilha.getSheetByName(CONFIG.ABA);
+header {
+  background: white;
+  border-bottom: 4px solid var(--verde);
+  padding: 20px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
 
-  if (!aba) {
-    aba = planilha.insertSheet(CONFIG.ABA);
+.logo h1 {
+  margin: 0;
+  color: var(--verde-escuro);
+  font-size: 21px;
+}
+
+.logo p {
+  margin: 5px 0 0;
+  color: #758087;
+  font-size: 13px;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.btn-verde {
+  background: var(--verde);
+  color: white;
+}
+
+.btn-verde:hover {
+  background: var(--verde-escuro);
+}
+
+.btn-cinza {
+  background: #e1e5e7;
+  color: #263238;
+}
+
+.btn-vermelho {
+  background: var(--vermelho);
+  color: white;
+}
+
+.container {
+  width: 92%;
+  max-width: 1250px;
+  margin: 30px auto;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.topo h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.topo p {
+  color: #748087;
+  font-size: 13px;
+}
+
+.pesquisa {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pesquisa input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #cbd3d7;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--verde);
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #748087;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #dce2e5;
+  border-radius: 9px;
+  padding: 18px;
+  box-shadow: 0 2px 7px rgba(0,0,0,.04);
+}
+
+.card-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+
+.codigo {
+  color: var(--verde-escuro);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.data {
+  color: #879197;
+  font-size: 11px;
+}
+
+.card h3 {
+  margin: 8px 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.sub {
+  color: #68777d;
+  font-size: 13px;
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+.card-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-top: 1px solid #edf0f1;
+  padding-top: 13px;
+}
+
+.card-acoes button {
+  flex: 1;
+  padding: 9px 8px;
+}
+
+.vazio {
+  background: white;
+  padding: 35px;
+  text-align: center;
+  border-radius: 8px;
+  color: #718087;
+  grid-column: 1 / -1;
+}
+
+.status {
+  padding: 12px;
+  border-radius: 6px;
+  background: #e8f4ed;
+  color: var(--verde-escuro);
+  margin-bottom: 15px;
+  font-size: 13px;
+  display: none;
+}
+
+.status.erro {
+  background: #fbe9e7;
+  color: #a93226;
+}
+
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 10;
+}
+
+.modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.modal h2 {
+  margin: 0 0 20px;
+  color: var(--verde-escuro);
+}
+
+.campo {
+  margin-bottom: 15px;
+}
+
+.campo label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.campo input, .campo textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd4d8;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.campo textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.modal-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.carregando {
+  text-align: center;
+  padding: 35px;
+  color: #65747b;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #899398;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  header {
+    padding: 17px 4%;
   }
 
-  if (aba.getRange("A1").getValue() !== "ID") {
-    configurarAba(aba);
+  .container {
+    width: 94%;
+    margin: 22px auto;
   }
 
-  return aba;
-}
-
-/************************************************************
- * 4. RESPOSTA JSON
- ************************************************************/
-
-function resposta(dados) {
-  return ContentService
-    .createTextOutput(JSON.stringify(dados))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-/************************************************************
- * 5. CONSULTAR MODELOS DE OS
- ************************************************************/
-
-function consultarModelos() {
-  const aba = obterAba();
-  const ultimaLinha = aba.getLastRow();
-
-  if (ultimaLinha <= 1) {
-    return [];
+  .topo button {
+    width: 100%;
   }
 
-  const dados = aba.getRange(
-    2, 1, ultimaLinha - 1, 6
-  ).getValues();
+  .pesquisa {
+    flex-direction: column;
+  }
 
-  return dados
-    .filter(linha => linha[0] !== "")
-    .map(linha => ({
-      ID: String(linha[0]),
-      CODIGO: String(linha[1] || ""),
-      DESCRICAO_OS: String(linha[2] || ""),
-      DESCRICAO_SUB_OS: String(linha[3] || ""),
-      SERVICO_REALIZADO: String(linha[4] || ""),
-      ATUALIZADO_EM: linha[5] instanceof Date
-        ? Utilities.formatDate(
-            linha[5],
-            Session.getScriptTimeZone(),
-            "dd/MM/yyyy HH:mm:ss"
-          )
-        : String(linha[5] || "")
-    }));
+  .pesquisa button {
+    width: 100%;
+  }
+
+  .modal {
+    padding: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <h1>OLIVEIRA ENERGIA</h1>
+    <p>Biblioteca de Modelos de Ordens de Serviço</p>
+  </div>
+
+  <button class="btn-verde" onclick="abrirNovo()">
+    + NOVO MODELO
+  </button>
+</header>
+
+<main class="container">
+
+  <div class="topo">
+    <div>
+      <h2>Modelos de Ordens de Serviço</h2>
+      <p>Consulte, cadastre e gerencie os modelos de OS.</p>
+    </div>
+  </div>
+
+  <div id="mensagem" class="status"></div>
+
+  <div class="pesquisa">
+    <input
+      type="search"
+      id="busca"
+      placeholder="Pesquisar por código, descrição ou serviço..."
+      oninput="renderizar()"
+    >
+    <button class="btn-cinza" onclick="carregarModelos()">
+      ATUALIZAR
+    </button>
+  </div>
+
+  <div class="info">
+    <span id="quantidade">0 modelos cadastrados</span>
+    <span id="situacao">Conectando...</span>
+  </div>
+
+  <div id="lista" class="grid">
+    <div class="carregando">Carregando modelos...</div>
+  </div>
+
+</main>
+
+<footer>
+  Oliveira Energia · UTE Maués
+</footer>
+
+<div class="modal-fundo" id="modalFundo">
+  <div class="modal">
+
+    <h2 id="tituloModal">Novo modelo de OS</h2>
+
+    <input type="hidden" id="id">
+
+    <div class="campo">
+      <label>Código</label>
+      <input id="codigo" placeholder="Ex.: 001">
+    </div>
+
+    <div class="campo">
+      <label>Descrição da OS</label>
+      <textarea id="descricaoOS" placeholder="Digite a descrição da OS"></textarea>
+    </div>
+
+    <div class="campo">
+      <label>Descrição da Sub OS</label>
+      <textarea id="descricaoSubOS" placeholder="Digite a descrição da Sub OS"></textarea>
+    </div>
+
+    <div class="campo">
+      <label>Serviço realizado</label>
+      <textarea id="servicoRealizado" placeholder="Digite o serviço realizado"></textarea>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn-cinza" onclick="fecharModal()">CANCELAR</button>
+      <button class="btn-verde" id="btnSalvar" onclick="salvarModelo()">SALVAR MODELO</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
+
+let modelos = [];
+
+function mostrarMensagem(texto, erro = false) {
+  const el = document.getElementById("mensagem");
+  el.textContent = texto;
+  el.className = erro ? "status erro" : "status";
+  el.style.display = "block";
+
+  setTimeout(() => {
+    el.style.display = "none";
+  }, 6000);
 }
 
-function doGet() {
+async function carregarModelos() {
+  const lista = document.getElementById("lista");
+  const situacao = document.getElementById("situacao");
+
+  lista.innerHTML = '<div class="carregando">Carregando modelos...</div>';
+  situacao.textContent = "Conectando...";
+
   try {
-    return resposta({
-      sucesso: true,
-      modelos: consultarModelos()
-    });
+    const resposta = await fetch(API_URL);
+
+    if (!resposta.ok) {
+      throw new Error("Erro HTTP " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.sucesso) {
+      throw new Error(dados.mensagem || "Falha ao consultar a planilha.");
+    }
+
+    modelos = Array.isArray(dados.modelos) ? dados.modelos : [];
+    situacao.textContent = "Conectado à planilha";
+    renderizar();
 
   } catch (erro) {
-    return resposta({
-      sucesso: false,
-      mensagem: erro.message
-    });
+    console.error(erro);
+
+    lista.innerHTML = `
+      <div class="vazio">
+        <strong>Não foi possível carregar os modelos.</strong>
+        <p>Verifique a implantação do Apps Script e a conexão.</p>
+        <button class="btn-cinza" onclick="carregarModelos()">TENTAR NOVAMENTE</button>
+      </div>
+    `;
+
+    situacao.textContent = "Falha na conexão";
+    mostrarMensagem("Erro ao consultar a planilha: " + erro.message, true);
   }
 }
 
-/************************************************************
- * 6. CADASTRAR OU EDITAR MODELO
- ************************************************************/
+function renderizar() {
+  const lista = document.getElementById("lista");
+  const busca = document.getElementById("busca").value.toLowerCase().trim();
 
-function salvarModelo(item) {
-  const aba = obterAba();
+  const filtrados = modelos.filter(item => {
+    const texto = [
+      item.CODIGO,
+      item.DESCRICAO_OS,
+      item.DESCRICAO_SUB_OS,
+      item.SERVICO_REALIZADO
+    ].join(" ").toLowerCase();
 
-  if (!item.CODIGO || !item.DESCRICAO_OS) {
-    throw new Error("Código e descrição da OS são obrigatórios.");
+    return texto.includes(busca);
+  });
+
+  document.getElementById("quantidade").textContent =
+    filtrados.length + (filtrados.length === 1
+      ? " modelo encontrado"
+      : " modelos encontrados");
+
+  if (!filtrados.length) {
+    lista.innerHTML = `
+      <div class="vazio">
+        <strong>Nenhum modelo encontrado.</strong>
+        <p>Cadastre um novo modelo ou altere a pesquisa.</p>
+      </div>
+    `;
+    return;
   }
 
-  const id = item.ID || Utilities.getUuid();
-  const ultimaLinha = aba.getLastRow();
+  lista.innerHTML = filtrados.map(item => `
+    <article class="card">
+      <div class="card-topo">
+        <span class="codigo">OS Nº ${escapar(item.CODIGO)}</span>
+        <span class="data">${escapar(item.ATUALIZADO_EM)}</span>
+      </div>
 
-  let linhaEncontrada = 0;
+      <h3>${escapar(item.DESCRICAO_OS || "Sem descrição")}</h3>
 
-  if (ultimaLinha >= 2) {
-    const ids = aba.getRange(
-      2, 1, ultimaLinha - 1, 1
-    ).getDisplayValues().flat();
+      <div class="sub">
+        ${escapar(item.DESCRICAO_SUB_OS || "Sem Sub OS")}
+      </div>
 
-    const indice = ids.indexOf(String(id));
-
-    if (indice !== -1) {
-      linhaEncontrada = indice + 2;
-    }
-  }
-
-  const registro = [[
-    id,
-    item.CODIGO,
-    item.DESCRICAO_OS,
-    item.DESCRICAO_SUB_OS || "",
-    item.SERVICO_REALIZADO || "",
-    new Date()
-  ]];
-
-  if (linhaEncontrada) {
-    aba.getRange(linhaEncontrada, 1, 1, 6)
-      .setValues(registro);
-  } else {
-    aba.appendRow(registro);
-  }
-
-  return {
-    sucesso: true,
-    mensagem: "Modelo salvo com sucesso.",
-    id: id
-  };
+      <div class="card-acoes">
+        <button class="btn-verde" onclick="copiarModelo('${escaparAtributo(item.ID)}')">
+          COPIAR
+        </button>
+        <button class="btn-cinza" onclick="editarModelo('${escaparAtributo(item.ID)}')">
+          EDITAR
+        </button>
+        <button class="btn-vermelho" onclick="excluirModelo('${escaparAtributo(item.ID)}')">
+          EXCLUIR
+        </button>
+      </div>
+    </article>
+  `).join("");
 }
 
-/************************************************************
- * 7. EXCLUIR MODELO
- ************************************************************/
-
-function excluirModelo(id) {
-  const aba = obterAba();
-  const ultimaLinha = aba.getLastRow();
-
-  if (ultimaLinha < 2) {
-    throw new Error("Não existem modelos cadastrados.");
-  }
-
-  const ids = aba.getRange(
-    2, 1, ultimaLinha - 1, 1
-  ).getDisplayValues().flat();
-
-  const indice = ids.indexOf(String(id));
-
-  if (indice === -1) {
-    throw new Error("Modelo não encontrado.");
-  }
-
-  aba.deleteRow(indice + 2);
-
-  return {
-    sucesso: true,
-    mensagem: "Modelo excluído com sucesso."
-  };
+function escapar(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caractere]);
 }
 
-/************************************************************
- * 8. RECEBER SOLICITAÇÕES DO HTML
- ************************************************************/
-
-function doPost(e) {
-  const bloqueio = LockService.getScriptLock();
-
-  try {
-    bloqueio.waitLock(15000);
-
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error("Nenhum dado recebido.");
-    }
-
-    const dados = JSON.parse(e.postData.contents);
-
-    if (dados.acao === "salvar") {
-      return resposta(
-        salvarModelo(dados.item || {})
-      );
-    }
-
-    if (dados.acao === "excluir") {
-      return resposta(
-        excluirModelo(dados.id)
-      );
-    }
-
-    throw new Error("Ação não reconhecida.");
-
-  } catch (erro) {
-    return resposta({
-      sucesso: false,
-      mensagem: erro.message
-    });
-
-  } finally {
-    if (bloqueio.hasLock()) {
-      bloqueio.releaseLock();
-    }
-  }
+function escaparAtributo(valor) {
+  return String(valor ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
 
-/************************************************************
- * 9. TESTAR CONEXÃO E ESTRUTURA
- ************************************************************/
+function abrirNovo() {
+  document.getElementById("tituloModal").textContent = "Novo modelo de OS";
+  document.getElementById("id").value = "";
+  document.getElementById("codigo").value = "";
+  document.getElementById("descricaoOS").value = "";
+  document.getElementById("descricaoSubOS").value = "";
+  document.getElementById("servicoRealizado").value = "";
+  document.getElementById("modalFundo").style.display = "flex";
+}
 
-function verificarPlanilha() {
-  const planilha = obterPlanilha();
-  const aba = obterAba();
+function fecharModal() {
+  document.getElementById("modalFundo").style.display = "none";
+}
 
-  const resultado = {
-    planilha: planilha.getName(),
-    endereco: planilha.getUrl(),
-    aba: aba.getName(),
-    linhas: aba.getLastRow(),
-    colunas: aba.getLastColumn(),
-    cabecalhos: aba.getRange("A1:F1").getDisplayValues()[0]
-  };
+function editarModelo(id) {
+  const item = modelos.find(m => String(m.ID) === String(id));
+  if (!item) return;
 
-  Logger.log(JSON.stringify(resultado, null, 2));
+  document.getElementById("tituloModal").textContent = "Editar modelo de OS";
+  document.getElementById("id").value = item.ID || "";
+  document.getElementById("codigo").value = item.CODIGO || "";
+  document.getElementById("descricaoOS").value = item.DESCRICAO_OS || "";
+  document.getElementById("descricaoSubOS").value = item.DESCRICAO_SUB_OS || "";
+  document.getElementById("servicoRealizado").value = item.SERVICO_REALIZADO || "";
+
+  document.getElementById("modalFundo").style.display = "flex";
+}
+
+async function enviarDados(dados) {
+  const resposta = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify(dados)
+  });
+
+  const resultado = await resposta.json();
+
+  if (!resultado.sucesso) {
+    throw new Error(resultado.mensagem || "Operação não concluída.");
+  }
 
   return resultado;
 }
 
-/************************************************************
- * 10. TESTAR CADASTRO
- * Execute somente se quiser inserir um registro de teste.
- ************************************************************/
+async function salvarModelo() {
+  const botao = document.getElementById("btnSalvar");
 
-function testarCadastro() {
-  const resultado = salvarModelo({
-    CODIGO: "TESTE-001",
-    DESCRICAO_OS: "MODELO DE TESTE - EXCLUIR DEPOIS",
-    DESCRICAO_SUB_OS: "Teste de conexão",
-    SERVICO_REALIZADO: "Registro de teste do sistema"
-  });
+  const item = {
+    ID: document.getElementById("id").value,
+    CODIGO: document.getElementById("codigo").value.trim(),
+    DESCRICAO_OS: document.getElementById("descricaoOS").value.trim(),
+    DESCRICAO_SUB_OS: document.getElementById("descricaoSubOS").value.trim(),
+    SERVICO_REALIZADO: document.getElementById("servicoRealizado").value.trim()
+  };
 
-  Logger.log(JSON.stringify(resultado));
+  if (!item.CODIGO || !item.DESCRICAO_OS) {
+    mostrarMensagem("Preencha o código e a descrição da OS.", true);
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "SALVANDO...";
+
+  try {
+    await enviarDados({
+      acao: "salvar",
+      item: item
+    });
+
+    fecharModal();
+    mostrarMensagem("Modelo salvo com sucesso.");
+    await carregarModelos();
+
+  } catch (erro) {
+    console.error(erro);
+    mostrarMensagem("Erro ao salvar: " + erro.message, true);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "SALVAR MODELO";
+  }
 }
+
+async function excluirModelo(id) {
+  const item = modelos.find(m => String(m.ID) === String(id));
+  if (!item) return;
+
+  if (!confirm("Deseja realmente excluir o modelo OS " + item.CODIGO + "?")) {
+    return;
+  }
+
+  try {
+    await enviarDados({
+      acao: "excluir",
+      id: id
+    });
+
+    mostrarMensagem("Modelo excluído com sucesso.");
+    await carregarModelos();
+
+  } catch (erro) {
+    console.error(erro);
+    mostrarMensagem("Erro ao excluir: " + erro.message, true);
+  }
+}
+
+async function copiarModelo(id) {
+  const item = modelos.find(m => String(m.ID) === String(id));
+  if (!item) return;
+
+  const texto =
+`CÓDIGO: ${item.CODIGO || ""}
+
+DESCRIÇÃO DA OS:
+${item.DESCRICAO_OS || ""}
+
+DESCRIÇÃO DA SUB OS:
+${item.DESCRICAO_SUB_OS || ""}
+
+SERVIÇO REALIZADO:
+${item.SERVICO_REALIZADO || ""}`;
+
+  try {
+    await navigator.clipboard.writeText(texto);
+    mostrarMensagem("Modelo copiado para a área de transferência.");
+  } catch (erro) {
+    mostrarMensagem("Não foi possível copiar. Verifique a permissão do navegador.", true);
+  }
+}
+
+document.getElementById("modalFundo").addEventListener("click", function(event) {
+  if (event.target === this) fecharModal();
+});
+
+carregarModelos();
+</script>
+
+</body>
+</html>
