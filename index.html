@@ -2,240 +2,340 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Busca Inteligente - Oliveira Energia</title>
+<title>Busca Inteligente - Oliveira Energia</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+*{box-sizing:border-box}
 
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #66aa44;
-      color: #ffffff;
-    }
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#66aa44;
+  color:#fff;
+}
 
-    header {
-      background: #ffffff;
-      height: 80px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-bottom: 4px solid #c62828;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      padding: 10px;
-    }
+header{
+  height:80px;
+  background:#fff;
+  border-bottom:4px solid #c62828;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:10;
+  padding:10px;
+}
 
-    header h1 {
-      color: #25833a;
-      font-size: 23px;
-      text-align: center;
-      margin: 0;
-    }
+header h1{
+  color:#25833a;
+  font-size:23px;
+  text-align:center;
+  margin:0;
+}
 
-    main {
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 25px 18px 50px;
-    }
+main{
+  width:100%;
+  max-width:900px;
+  margin:auto;
+  padding:25px 18px 50px;
+}
 
-    h2 {
-      text-align: center;
-      color: #ffffff;
-      font-size: 27px;
-      margin: 12px 0 8px;
-    }
+h2{
+  text-align:center;
+  font-size:27px;
+  margin:12px 0 8px;
+}
 
-    .linha-titulo {
-      width: 90px;
-      height: 4px;
-      background: #f1d34b;
-      margin: 0 auto 25px;
-      border-radius: 5px;
-    }
+.linha-titulo{
+  width:90px;
+  height:4px;
+  background:#f1d34b;
+  margin:0 auto 25px;
+  border-radius:5px;
+}
 
-    #busca {
-      width: 100%;
-      padding: 16px;
-      border: 2px solid #e5cb42;
-      border-radius: 9px;
-      background: #e8f3e4;
-      color: #174d25;
-      font-size: 16px;
-      outline: none;
-      margin-bottom: 15px;
-    }
+#busca{
+  width:100%;
+  padding:16px;
+  border:2px solid #e5cb42;
+  border-radius:9px;
+  background:#e8f3e4;
+  color:#174d25;
+  font-size:16px;
+  outline:none;
+  margin-bottom:15px;
+}
 
-    #busca:focus {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
-    }
+.acoes-topo{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
 
-    .informacoes {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 5px 0 16px;
-      font-size: 13px;
-      color: #ffffff;
-    }
+.btn{
+  border:0;
+  border-radius:7px;
+  padding:11px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
 
-    #status {
-      font-weight: bold;
-    }
+.btn-novo{
+  background:#176b35;
+  color:white;
+}
 
-    #quantidade {
-      background: rgba(0,0,0,0.15);
-      padding: 6px 10px;
-      border-radius: 20px;
-    }
+.btn-atualizar{
+  background:rgba(0,0,0,.15);
+  border:1px solid white;
+  color:white;
+}
 
-    .os-card {
-      background: #c4e1c0;
-      color: #164c25;
-      border-left: 6px solid #218838;
-      border-radius: 9px;
-      padding: 16px;
-      margin-bottom: 15px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.14);
-    }
+.btn:disabled{
+  opacity:.6;
+  cursor:wait;
+}
 
-    .os-codigo {
-      display: inline-block;
-      background: #218838;
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 5px;
-      font-weight: bold;
-      margin-bottom: 13px;
-      font-size: 14px;
-    }
+.informacoes{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:5px 0 15px;
+  font-size:13px;
+}
 
-    .campo {
-      margin-bottom: 13px;
-    }
+#quantidade{
+  background:rgba(0,0,0,.15);
+  padding:6px 10px;
+  border-radius:20px;
+}
 
-    .campo:last-child {
-      margin-bottom: 0;
-    }
+.os-card{
+  background:#c4e1c0;
+  color:#164c25;
+  border-left:6px solid #218838;
+  border-radius:9px;
+  padding:16px;
+  margin-bottom:15px;
+  box-shadow:0 3px 8px rgba(0,0,0,.14);
+}
 
-    .campo-titulo {
-      display: block;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-      color: #397344;
-      margin-bottom: 5px;
-    }
+.os-topo{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:13px;
+}
 
-    .campo-conteudo {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
+.os-codigo{
+  display:inline-block;
+  background:#218838;
+  color:white;
+  padding:6px 12px;
+  border-radius:5px;
+  font-weight:bold;
+  font-size:14px;
+}
 
-    .campo-texto {
-      flex: 1;
-      min-width: 0;
-      font-size: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+.btn-editar{
+  background:#343a40;
+  color:white;
+  padding:8px 12px;
+  border:0;
+  border-radius:5px;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
 
-    .copiar {
-      flex-shrink: 0;
-      border: none;
-      border-radius: 6px;
-      padding: 8px 11px;
-      background: #218838;
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.campo{margin-bottom:13px}
+.campo:last-child{margin-bottom:0}
 
-    .copiar:hover {
-      background: #176b2b;
-    }
+.campo-titulo{
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  text-transform:uppercase;
+  color:#397344;
+  margin-bottom:5px;
+}
 
-    .copiar.copiado {
-      background: #343a40;
-    }
+.campo-conteudo{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
 
-    .copiar:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+.campo-texto{
+  flex:1;
+  min-width:0;
+  font-size:14px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
 
-    .mensagem-vazia {
-      text-align: center;
-      padding: 30px 15px;
-      background: rgba(0,0,0,0.12);
-      border-radius: 9px;
-      color: #ffffff;
-      line-height: 1.6;
-    }
+.copiar{
+  flex-shrink:0;
+  border:0;
+  border-radius:6px;
+  padding:8px 11px;
+  background:#218838;
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+}
 
-    .atualizar {
-      display: block;
-      margin: 0 auto 18px;
-      border: 1px solid rgba(255,255,255,0.7);
-      background: rgba(0,0,0,0.12);
-      color: #ffffff;
-      border-radius: 7px;
-      padding: 9px 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.copiar.copiado{background:#343a40}
+.copiar:disabled{opacity:.4;cursor:not-allowed}
 
-    .atualizar:hover {
-      background: rgba(0,0,0,0.22);
-    }
+.mensagem-vazia{
+  text-align:center;
+  padding:30px 15px;
+  background:rgba(0,0,0,.12);
+  border-radius:9px;
+  line-height:1.6;
+}
 
-    @media (max-width: 600px) {
-      header {
-        height: 68px;
-      }
+/* MODAL */
 
-      header h1 {
-        font-size: 18px;
-      }
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.68);
+  z-index:100;
+  padding:18px;
+  overflow-y:auto;
+  align-items:center;
+  justify-content:center;
+}
 
-      main {
-        padding: 20px 12px 35px;
-      }
+.modal.aberto{display:flex}
 
-      h2 {
-        font-size: 24px;
-      }
+.modal-conteudo{
+  background:#f5f7f5;
+  color:#26352a;
+  width:100%;
+  max-width:600px;
+  border-radius:12px;
+  padding:22px;
+  box-shadow:0 8px 30px rgba(0,0,0,.3);
+}
 
-      .os-card {
-        padding: 13px;
-      }
+.modal-cabecalho{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:2px solid #d5e3d5;
+  padding-bottom:13px;
+  margin-bottom:18px;
+}
 
-      .campo-conteudo {
-        gap: 7px;
-      }
+.modal-cabecalho h3{
+  margin:0;
+  color:#21833a;
+  font-size:20px;
+}
 
-      .copiar {
-        padding: 8px;
-      }
-    }
-  </style>
+.fechar{
+  background:#343a40;
+  color:white;
+  border:0;
+  border-radius:6px;
+  width:34px;
+  height:34px;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.grupo{margin-bottom:14px}
+
+.grupo label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:6px;
+  color:#315b3b;
+}
+
+.grupo input,
+.grupo textarea{
+  width:100%;
+  border:1px solid #b9cbb9;
+  border-radius:7px;
+  padding:12px;
+  font-family:Arial,sans-serif;
+  font-size:14px;
+  color:#26352a;
+  background:white;
+  outline:none;
+}
+
+.grupo input:focus,
+.grupo textarea:focus{
+  border-color:#218838;
+  box-shadow:0 0 0 2px rgba(33,136,56,.12);
+}
+
+.grupo textarea{
+  min-height:105px;
+  resize:vertical;
+  line-height:1.5;
+}
+
+.modal-acoes{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+  flex-wrap:wrap;
+}
+
+.btn-cancelar{
+  background:#6c757d;
+  color:white;
+}
+
+.btn-salvar{
+  background:#218838;
+  color:white;
+  min-width:145px;
+}
+
+.aviso{
+  font-size:12px;
+  color:#68766b;
+  line-height:1.5;
+  margin-top:12px;
+}
+
+@media(max-width:600px){
+  header{height:68px}
+  header h1{font-size:18px}
+  main{padding:20px 12px 35px}
+  h2{font-size:24px}
+  .os-card{padding:13px}
+  .campo-conteudo{gap:7px}
+  .copiar{padding:8px}
+  .acoes-topo .btn{flex:1}
+  .modal-conteudo{padding:17px}
+}
+</style>
 </head>
 
 <body>
@@ -256,302 +356,594 @@
     autocomplete="off"
   >
 
+  <div class="acoes-topo">
+    <button class="btn btn-novo" onclick="novoModelo()">
+      + ADICIONAR MODELO
+    </button>
+
+    <button class="btn btn-atualizar" id="btnAtualizar"
+      onclick="carregarDados()">
+      ↻ ATUALIZAR BIBLIOTECA
+    </button>
+  </div>
+
   <div class="informacoes">
     <span id="status">Conectando à biblioteca...</span>
     <span id="quantidade">0 modelos</span>
   </div>
 
-  <button
-    class="atualizar"
-    id="botaoAtualizar"
-    type="button"
-    onclick="carregarDados()"
-  >
-    ↻ ATUALIZAR BIBLIOTECA
-  </button>
-
   <div id="resultados"></div>
 
 </main>
 
+<!-- MODAL DE CADASTRO E EDIÇÃO -->
+
+<div class="modal" id="modalModelo">
+  <div class="modal-conteudo">
+
+    <div class="modal-cabecalho">
+      <h3 id="tituloModal">Adicionar modelo de OS</h3>
+      <button class="fechar" onclick="fecharModal()">×</button>
+    </div>
+
+    <input type="hidden" id="modeloID">
+
+    <div class="grupo">
+      <label for="codigo">Código da OS</label>
+      <input id="codigo" type="text" placeholder="Ex.: 070">
+    </div>
+
+    <div class="grupo">
+      <label for="descricaoOS">Descrição da OS</label>
+      <textarea id="descricaoOS"
+        placeholder="Digite a descrição da OS"></textarea>
+    </div>
+
+    <div class="grupo">
+      <label for="descricaoSubOS">Descrição Sub OS</label>
+      <textarea id="descricaoSubOS"
+        placeholder="Digite a descrição da Sub OS"></textarea>
+    </div>
+
+    <div class="grupo">
+      <label for="servicoRealizado">Serviço realizado</label>
+      <textarea id="servicoRealizado"
+        placeholder="Digite o serviço realizado"></textarea>
+    </div>
+
+    <div class="modal-acoes">
+      <button class="btn btn-cancelar" onclick="fecharModal()">
+        CANCELAR
+      </button>
+
+      <button class="btn btn-salvar" id="btnSalvar"
+        onclick="solicitarSenha()">
+        SALVAR MODELO
+      </button>
+    </div>
+
+    <div class="aviso">
+      Será solicitada uma senha de autorização antes de gravar o cadastro ou a edição.
+    </div>
+
+  </div>
+</div>
+
+<!-- FORMULÁRIO DE ENVIO -->
+
+<form id="formEnvio" method="POST"
+  target="iframeEnvio" style="display:none">
+
+  <input type="hidden" name="payload" id="payload">
+
+</form>
+
+<iframe name="iframeEnvio" id="iframeEnvio"
+  style="display:none"></iframe>
+
 <script>
-  // =========================================
-  // CONFIGURAÇÃO DA CONEXÃO
-  // =========================================
 
-  const API_URL =
-    "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
+// ======================================
+// CONFIGURAÇÃO
+// ======================================
 
-  let modelos = [];
-  let fuse = null;
-  let scriptBiblioteca = null;
-  let temporizadorBusca = null;
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
 
-  // =========================================
-  // PROTEÇÃO DE TEXTO HTML
-  // =========================================
+let modelos = [];
+let fuse = null;
+let scriptBiblioteca = null;
+let enviando = false;
+let temporizadorVerificacao = null;
+let operacaoAtual = null;
 
-  function escaparHTML(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, function(caractere) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      }[caractere];
-    });
+// ======================================
+// PROTEÇÃO HTML
+// ======================================
+
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[c];
+  });
+}
+
+// ======================================
+// CARREGAR PLANILHA
+// ======================================
+
+function carregarDados() {
+  const status = document.getElementById("status");
+  const resultados = document.getElementById("resultados");
+  const quantidade = document.getElementById("quantidade");
+  const btn = document.getElementById("btnAtualizar");
+
+  status.textContent = "Carregando biblioteca...";
+  btn.disabled = true;
+
+  if (scriptBiblioteca) {
+    scriptBiblioteca.remove();
+    scriptBiblioteca = null;
   }
 
-  // =========================================
-  // CARREGAR MODELOS DA PLANILHA
-  // =========================================
+  delete window.receberModelosOS;
 
-  function carregarDados() {
-    const status = document.getElementById("status");
-    const resultados = document.getElementById("resultados");
-    const quantidade = document.getElementById("quantidade");
-    const botao = document.getElementById("botaoAtualizar");
+  window.receberModelosOS = function(data) {
+    btn.disabled = false;
 
-    status.textContent = "Carregando biblioteca...";
-    botao.disabled = true;
-    quantidade.textContent = "Carregando...";
+    if (data && data.sucesso === true) {
+      modelos = Array.isArray(data.modelos) ? data.modelos : [];
+
+      montarBusca();
+
+      status.textContent = "Biblioteca carregada com sucesso.";
+      filtrar();
+
+    } else {
+      status.textContent =
+        "Erro: " + (data?.mensagem || "Falha na consulta.");
+
+      quantidade.textContent = "0 modelos";
+
+      resultados.innerHTML =
+        '<div class="mensagem-vazia">Não foi possível carregar a biblioteca.</div>';
+    }
+
+    delete window.receberModelosOS;
 
     if (scriptBiblioteca) {
       scriptBiblioteca.remove();
       scriptBiblioteca = null;
     }
+  };
+
+  const script = document.createElement("script");
+
+  script.src = API_URL +
+    "?callback=receberModelosOS&t=" + Date.now();
+
+  script.onerror = function() {
+    btn.disabled = false;
+    status.textContent = "Falha na conexão com a planilha.";
+    quantidade.textContent = "0 modelos";
+
+    resultados.innerHTML =
+      '<div class="mensagem-vazia">Verifique a implantação do Apps Script.</div>';
 
     delete window.receberModelosOS;
+    script.remove();
+    scriptBiblioteca = null;
+  };
 
-    const callback = "receberModelosOS";
+  scriptBiblioteca = script;
+  document.body.appendChild(script);
+}
 
-    window[callback] = function(data) {
-      if (data && data.sucesso === true) {
-        modelos = Array.isArray(data.modelos)
-          ? data.modelos
-          : [];
+// ======================================
+// BUSCA INTELIGENTE
+// ======================================
 
-        montarBusca();
-
-        status.textContent = "Biblioteca carregada com sucesso.";
-
-        filtrar();
-
-      } else {
-        status.textContent =
-          "Erro: " +
-          (data && data.mensagem
-            ? data.mensagem
-            : "Não foi possível consultar a planilha.");
-
-        quantidade.textContent = "0 modelos";
-
-        resultados.innerHTML =
-          '<div class="mensagem-vazia">' +
-          'Não foi possível carregar os modelos.' +
-          '</div>';
-      }
-
-      botao.disabled = false;
-
-      delete window[callback];
-
-      if (scriptBiblioteca) {
-        scriptBiblioteca.remove();
-        scriptBiblioteca = null;
-      }
-    };
-
-    const script = document.createElement("script");
-
-    script.src =
-      API_URL +
-      "?callback=" + callback +
-      "&t=" + Date.now();
-
-    script.onerror = function() {
-      status.textContent = "Falha na conexão com a planilha.";
-
-      quantidade.textContent = "0 modelos";
-
-      resultados.innerHTML =
-        '<div class="mensagem-vazia">' +
-        'Não foi possível carregar a biblioteca.<br>' +
-        'Verifique a implantação do Apps Script.' +
-        '</div>';
-
-      botao.disabled = false;
-
-      delete window[callback];
-
-      script.remove();
-      scriptBiblioteca = null;
-    };
-
-    scriptBiblioteca = script;
-
-    document.body.appendChild(script);
+function montarBusca() {
+  if (typeof Fuse === "undefined") {
+    document.getElementById("status").textContent =
+      "Erro ao carregar mecanismo de busca.";
+    return;
   }
 
-  // =========================================
-  // CONFIGURAR BUSCA INTELIGENTE
-  // =========================================
+  fuse = new Fuse(modelos, {
+    keys: [
+      "CODIGO",
+      "DESCRICAO_OS",
+      "DESCRICAO_SUB_OS",
+      "SERVICO_REALIZADO"
+    ],
+    threshold:0.4,
+    includeScore:true,
+    ignoreLocation:true,
+    minMatchCharLength:2
+  });
+}
 
-  function montarBusca() {
-    if (typeof Fuse === "undefined") {
-      document.getElementById("status").textContent =
-        "Não foi possível carregar o mecanismo de busca.";
+function filtrar() {
+  const busca = document.getElementById("busca").value.trim();
+  const resultados = document.getElementById("resultados");
 
-      return;
-    }
+  let encontrados = modelos;
 
-    fuse = new Fuse(modelos, {
-      keys: [
-        "CODIGO",
-        "DESCRICAO_OS",
-        "DESCRICAO_SUB_OS",
-        "SERVICO_REALIZADO"
-      ],
-
-      threshold: 0.4,
-      includeScore: true,
-      ignoreLocation: true,
-      minMatchCharLength: 2
-    });
+  if (busca.length >= 2 && fuse) {
+    encontrados = fuse.search(busca).map(item => item.item);
   }
 
-  // =========================================
-  // FILTRAR RESULTADOS
-  // =========================================
+  document.getElementById("quantidade").textContent =
+    encontrados.length + " modelos";
 
-  function filtrar() {
-    const busca = document.getElementById("busca").value.trim();
+  if (encontrados.length === 0) {
+    resultados.innerHTML =
+      '<div class="mensagem-vazia">' +
+      'Nenhum modelo encontrado.<br>Tente outros termos.' +
+      '</div>';
+    return;
+  }
 
-    const resultados = document.getElementById("resultados");
+  resultados.innerHTML = encontrados.map(modelo => `
+    <div class="os-card">
 
-    let encontrados = modelos;
-
-    if (busca.length >= 2 && fuse) {
-      encontrados = fuse.search(busca).map(item => item.item);
-    }
-
-    document.getElementById("quantidade").textContent =
-      encontrados.length + " modelos";
-
-    if (encontrados.length === 0) {
-      resultados.innerHTML =
-        '<div class="mensagem-vazia">' +
-        'Nenhum modelo encontrado.<br>' +
-        'Tente pesquisar com outros termos.' +
-        '</div>';
-
-      return;
-    }
-
-    resultados.innerHTML = encontrados.map(modelo => `
-      <div class="os-card">
+      <div class="os-topo">
 
         <div class="os-codigo">
           CÓDIGO: ${escaparHTML(modelo.CODIGO || "Não informado")}
         </div>
 
-        ${criarCampo("DESCRIÇÃO DA OS", modelo.DESCRICAO_OS)}
-
-        ${criarCampo("DESCRIÇÃO SUB OS", modelo.DESCRICAO_SUB_OS)}
-
-        ${criarCampo("SERVIÇO REALIZADO", modelo.SERVICO_REALIZADO)}
+        <button class="btn-editar"
+          data-id="${escaparHTML(modelo.ID)}"
+          onclick="editarModelo(this.dataset.id)">
+          ✎ EDITAR
+        </button>
 
       </div>
-    `).join("");
-  }
 
-  // =========================================
-  // MONTAR CAMPOS E BOTÕES COPIAR
-  // =========================================
+      ${criarCampo("DESCRIÇÃO DA OS", modelo.DESCRICAO_OS)}
+      ${criarCampo("DESCRIÇÃO SUB OS", modelo.DESCRICAO_SUB_OS)}
+      ${criarCampo("SERVIÇO REALIZADO", modelo.SERVICO_REALIZADO)}
 
-  function criarCampo(titulo, texto) {
-    const valor = String(texto || "").trim();
+    </div>
+  `).join("");
+}
 
-    return `
-      <div class="campo">
+// ======================================
+// CAMPOS E CÓPIA
+// ======================================
 
-        <span class="campo-titulo">
-          ${titulo}
-        </span>
+function criarCampo(titulo, texto) {
+  const valor = String(texto || "").trim();
 
-        <div class="campo-conteudo">
+  return `
+    <div class="campo">
 
-          <div class="campo-texto">
-            ${escaparHTML(valor || "Não informado")}
-          </div>
+      <span class="campo-titulo">${titulo}</span>
 
-          <button
-            class="copiar"
-            type="button"
-            data-texto="${escaparHTML(valor)}"
-            onclick="copiarTexto(this)"
-            ${valor ? "" : "disabled"}
-          >
-            Copiar
-          </button>
+      <div class="campo-conteudo">
 
+        <div class="campo-texto">
+          ${escaparHTML(valor || "Não informado")}
         </div>
+
+        <button class="copiar"
+          type="button"
+          data-texto="${escaparHTML(valor)}"
+          onclick="copiarTexto(this)"
+          ${valor ? "" : "disabled"}>
+          Copiar
+        </button>
+
       </div>
-    `;
+    </div>
+  `;
+}
+
+async function copiarTexto(botao) {
+  const texto = botao.dataset.texto || "";
+
+  try {
+    await navigator.clipboard.writeText(texto);
+  } catch (erro) {
+    const campo = document.createElement("textarea");
+    campo.value = texto;
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+
+    document.body.appendChild(campo);
+    campo.select();
+    document.execCommand("copy");
+    campo.remove();
   }
 
-  // =========================================
-  // COPIAR TEXTO
-  // =========================================
+  botao.textContent = "Copiado!";
+  botao.classList.add("copiado");
 
-  async function copiarTexto(botao) {
-    const texto = botao.dataset.texto || "";
+  setTimeout(() => {
+    botao.textContent = "Copiar";
+    botao.classList.remove("copiado");
+  }, 1500);
+}
 
-    try {
-      await navigator.clipboard.writeText(texto);
+// ======================================
+// NOVO MODELO
+// ======================================
 
-    } catch (erro) {
-      const campo = document.createElement("textarea");
+function novoModelo() {
+  limparFormulario();
 
-      campo.value = texto;
-      campo.style.position = "fixed";
-      campo.style.opacity = "0";
+  document.getElementById("tituloModal").textContent =
+    "Adicionar modelo de OS";
 
-      document.body.appendChild(campo);
+  document.getElementById("btnSalvar").textContent =
+    "SALVAR MODELO";
 
-      campo.select();
-      document.execCommand("copy");
+  document.getElementById("modalModelo").classList.add("aberto");
+}
 
-      campo.remove();
+// ======================================
+// EDITAR MODELO
+// ======================================
+
+function editarModelo(id) {
+  const modelo = modelos.find(
+    item => String(item.ID) === String(id)
+  );
+
+  if (!modelo) {
+    alert("Modelo não encontrado.");
+    return;
+  }
+
+  document.getElementById("modeloID").value = modelo.ID || "";
+  document.getElementById("codigo").value = modelo.CODIGO || "";
+  document.getElementById("descricaoOS").value = modelo.DESCRICAO_OS || "";
+  document.getElementById("descricaoSubOS").value = modelo.DESCRICAO_SUB_OS || "";
+  document.getElementById("servicoRealizado").value = modelo.SERVICO_REALIZADO || "";
+
+  document.getElementById("tituloModal").textContent =
+    "Editar modelo de OS";
+
+  document.getElementById("btnSalvar").textContent =
+    "SALVAR ALTERAÇÕES";
+
+  document.getElementById("modalModelo").classList.add("aberto");
+}
+
+// ======================================
+// LIMPAR E FECHAR
+// ======================================
+
+function limparFormulario() {
+  document.getElementById("modeloID").value = "";
+  document.getElementById("codigo").value = "";
+  document.getElementById("descricaoOS").value = "";
+  document.getElementById("descricaoSubOS").value = "";
+  document.getElementById("servicoRealizado").value = "";
+}
+
+function fecharModal() {
+  if (enviando) return;
+
+  document.getElementById("modalModelo").classList.remove("aberto");
+}
+
+// ======================================
+// SOLICITAR SENHA
+// ======================================
+
+function solicitarSenha() {
+  if (enviando) return;
+
+  const item = {
+    ID: document.getElementById("modeloID").value,
+    CODIGO: document.getElementById("codigo").value.trim(),
+    DESCRICAO_OS: document.getElementById("descricaoOS").value.trim(),
+    DESCRICAO_SUB_OS: document.getElementById("descricaoSubOS").value.trim(),
+    SERVICO_REALIZADO: document.getElementById("servicoRealizado").value.trim()
+  };
+
+  if (!item.CODIGO) {
+    alert("Informe o código da OS.");
+    return;
+  }
+
+  if (!item.DESCRICAO_OS) {
+    alert("Informe a descrição da OS.");
+    return;
+  }
+
+  if (!item.ID) {
+    item.ID = "OS-" + Date.now() + "-" +
+      Math.random().toString(36).slice(2, 8);
+  }
+
+  const senha = prompt(
+    "AUTORIZAÇÃO NECESSÁRIA\n\nDigite a senha para confirmar:"
+  );
+
+  if (senha === null) return;
+
+  if (!senha.trim()) {
+    alert("Digite a senha para continuar.");
+    return;
+  }
+
+  enviarModelo(item, senha);
+}
+
+// ======================================
+// ENVIAR PARA O APPS SCRIPT
+// ======================================
+
+function enviarModelo(item, senha) {
+  if (enviando) return;
+
+  enviando = true;
+  operacaoAtual = item;
+
+  const botao = document.getElementById("btnSalvar");
+  const status = document.getElementById("status");
+
+  botao.disabled = true;
+  botao.textContent = "ENVIANDO...";
+  status.textContent = "Salvando na planilha...";
+
+  const dados = {
+    acao: "salvar",
+    senha: senha,
+    item: item
+  };
+
+  document.getElementById("payload").value =
+    JSON.stringify(dados);
+
+  const form = document.getElementById("formEnvio");
+
+  form.action = API_URL;
+
+  form.submit();
+
+  // O iframe recebe a resposta do Apps Script.
+  // Depois verificamos a planilha por JSONP.
+  clearTimeout(temporizadorVerificacao);
+
+  temporizadorVerificacao = setTimeout(
+    verificarGravacao,
+    2500
+  );
+}
+
+// ======================================
+// VERIFICAR SE GRAVOU NA PLANILHA
+// ======================================
+
+function verificarGravacao() {
+  if (!operando()) return;
+
+  const callback = "confirmarGravacaoOS";
+
+  delete window[callback];
+
+  window[callback] = function(data) {
+    const item = operacaoAtual;
+
+    const encontrado = data &&
+      data.sucesso &&
+      Array.isArray(data.modelos) &&
+      data.modelos.some(modelo =>
+        String(modelo.ID) === String(item.ID) &&
+        String(modelo.CODIGO) === String(item.CODIGO) &&
+        String(modelo.DESCRICAO_OS) === String(item.DESCRICAO_OS) &&
+        String(modelo.DESCRICAO_SUB_OS) === String(item.DESCRICAO_SUB_OS) &&
+        String(modelo.SERVICO_REALIZADO) === String(item.SERVICO_REALIZADO)
+      );
+
+    if (encontrado) {
+      finalizarEnvio(true);
+    } else {
+      finalizarEnvio(false);
     }
 
-    botao.textContent = "Copiado!";
-    botao.classList.add("copiado");
+    delete window[callback];
 
-    setTimeout(() => {
-      botao.textContent = "Copiar";
-      botao.classList.remove("copiado");
-    }, 1500);
+    if (scriptBiblioteca) {
+      scriptBiblioteca.remove();
+      scriptBiblioteca = null;
+    }
+  };
+
+  const script = document.createElement("script");
+
+  script.src = API_URL +
+    "?callback=" + callback +
+    "&t=" + Date.now();
+
+  script.onerror = function() {
+    delete window[callback];
+    script.remove();
+    finalizarEnvio(null);
+  };
+
+  scriptBiblioteca = script;
+  document.body.appendChild(script);
+}
+
+function operando() {
+  return enviando && operacaoAtual !== null;
+}
+
+// ======================================
+// FINALIZAR OPERAÇÃO
+// ======================================
+
+function finalizarEnvio(sucesso) {
+  enviando = false;
+
+  const botao = document.getElementById("btnSalvar");
+
+  botao.disabled = false;
+  botao.textContent = document.getElementById("modeloID").value
+    ? "SALVAR ALTERAÇÕES"
+    : "SALVAR MODELO";
+
+  if (sucesso === true) {
+    document.getElementById("modalModelo").classList.remove("aberto");
+
+    alert("Modelo salvo com sucesso!");
+
+    limparFormulario();
+    document.getElementById("busca").value = "";
+
+    document.getElementById("status").textContent =
+      "Modelo atualizado com sucesso.";
+
+    carregarDados();
+
+  } else if (sucesso === false) {
+    alert(
+      "Não foi possível confirmar a gravação.\n\n" +
+      "Verifique a senha e confira a planilha antes de tentar novamente."
+    );
+
+    document.getElementById("status").textContent =
+      "Não foi possível confirmar a gravação.";
+
+  } else {
+    alert(
+      "O envio foi realizado, mas não foi possível confirmar a resposta da planilha. " +
+      "Atualize a biblioteca e confira se o modelo foi gravado antes de tentar novamente."
+    );
+
+    document.getElementById("status").textContent =
+      "Aguardando confirmação da planilha.";
   }
 
-  // =========================================
-  // EVENTO DA PESQUISA
-  // =========================================
+  operacaoAtual = null;
+}
 
-  document.getElementById("busca").addEventListener("input", function() {
-    clearTimeout(temporizadorBusca);
+// ======================================
+// EVENTOS
+// ======================================
 
-    temporizadorBusca = setTimeout(filtrar, 150);
-  });
+document.getElementById("busca").addEventListener(
+  "input",
+  filtrar
+);
 
-  // =========================================
-  // INICIALIZAÇÃO
-  // =========================================
+// ======================================
+// INICIAR
+// ======================================
 
-  document.addEventListener("DOMContentLoaded", carregarDados);
+carregarDados();
 
 </script>
-
 </body>
 </html>
