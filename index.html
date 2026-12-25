@@ -145,6 +145,7 @@ button:hover{filter:brightness(.92)}
   color:white;
   font-size:12px;
   padding:7px 10px;
+  flex-shrink:0;
 }
 
 .acoes{
@@ -245,19 +246,25 @@ button:hover{filter:brightness(.92)}
 
   <div class="topo">
     <input id="pesquisa" type="search"
-      placeholder="Pesquisar código, descrição ou serviço...">
+      placeholder="Pesquisar por número, nome ou qualquer palavra...">
+
     <button class="btn-adicionar" onclick="novoModelo()">
       + ADICIONAR MODELO
     </button>
   </div>
 
-  <div id="status" class="status">Carregando biblioteca...</div>
+  <div id="status" class="status">
+    Digite um número, nome ou palavra para pesquisar.
+  </div>
+
   <div id="resultados"></div>
 
 </div>
 
+<!-- MODAL -->
 <div class="modal" id="modal">
   <div class="modal-conteudo">
+
     <h2 id="tituloModal">Adicionar modelo</h2>
 
     <input type="hidden" id="modeloId">
@@ -278,9 +285,11 @@ button:hover{filter:brightness(.92)}
       <button class="btn-cancelar" onclick="fecharModal()">CANCELAR</button>
       <button class="btn-salvar" onclick="salvarModelo()">SALVAR</button>
     </div>
+
   </div>
 </div>
 
+<!-- ENVIO PARA O APPS SCRIPT -->
 <iframe name="iframeEnvio" id="iframeEnvio" style="display:none"></iframe>
 
 <form id="formEnvio" method="POST" target="iframeEnvio" style="display:none">
@@ -297,17 +306,17 @@ let callbackAtual = null;
 let verificacoes = 0;
 let timerVerificacao = null;
 
-document.getElementById("pesquisa").addEventListener("input",filtrarModelos);
+document.getElementById("pesquisa")
+  .addEventListener("input",filtrarModelos);
 
 function atualizarStatus(texto){
   document.getElementById("status").textContent = texto;
 }
 
+// CARREGAR DADOS SEM EXIBIR O HISTÓRICO
 function carregarDados(){
   const anterior = document.getElementById("scriptBiblioteca");
   if(anterior) anterior.remove();
-
-  atualizarStatus("Carregando biblioteca...");
 
   const script = document.createElement("script");
   script.id = "scriptBiblioteca";
@@ -323,17 +332,22 @@ function carregarDados(){
     modelos = resposta.modelos || [];
 
     fuse = new Fuse(modelos,{
-      keys:["CODIGO","DESCRICAO_OS","DESCRICAO_SUB_OS","SERVICO_REALIZADO"],
+      keys:[
+        "CODIGO",
+        "DESCRICAO_OS",
+        "DESCRICAO_SUB_OS",
+        "SERVICO_REALIZADO"
+      ],
       threshold:0.4,
       ignoreLocation:true
     });
 
+    // A pesquisa permanece vazia e os registros ficam ocultos.
     filtrarModelos();
-
-    atualizarStatus(modelos.length + " modelo(s) carregado(s).");
 
     if(callbackAtual){
       const encontrado = callbackAtual();
+
       if(encontrado){
         clearTimeout(timerVerificacao);
         operacaoPendente = false;
@@ -364,21 +378,32 @@ function carregarDados(){
   document.body.appendChild(script);
 }
 
-function escapar(valor){
-  return String(valor ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
+// PESQUISA: SÓ MOSTRA RESULTADOS QUANDO DIGITAR
 function filtrarModelos(){
   const termo = document.getElementById("pesquisa").value.trim();
-  let lista = modelos;
+  const area = document.getElementById("resultados");
 
-  if(termo && fuse){
-    lista = fuse.search(termo).map(r=>r.item);
+  if(!termo){
+    area.innerHTML = "";
+    atualizarStatus("Digite um número, nome ou palavra para pesquisar.");
+    return;
   }
 
-  renderizar(lista);
+  if(!fuse){
+    area.innerHTML = "";
+    atualizarStatus("Carregando biblioteca...");
+    return;
+  }
+
+  const lista = fuse.search(termo).map(r=>r.item);
+
+  if(lista.length){
+    atualizarStatus(lista.length + " resultado(s) encontrado(s).");
+    renderizar(lista);
+  }else{
+    area.innerHTML = '<div class="vazio">Nenhum resultado encontrado para essa pesquisa.</div>';
+    atualizarStatus("Nenhum resultado encontrado.");
+  }
 }
 
 function renderizar(lista){
@@ -487,6 +512,7 @@ function fecharModal(){
 
 function solicitarSenha(){
   const senha = prompt("Digite a senha de administrador:");
+
   if(senha === null) return null;
 
   if(senha !== "9293709"){
@@ -518,7 +544,6 @@ function enviarAcao(dados,confirmar){
   document.getElementById("formEnvio").action = API_URL;
   document.getElementById("formEnvio").submit();
 
-  // Aguarda o Apps Script concluir o POST antes de consultar novamente.
   setTimeout(carregarDados,1800);
 }
 
@@ -536,7 +561,6 @@ function salvarModelo(){
     return;
   }
 
-  const idEsperado = item.ID;
   fecharModal();
 
   enviarAcao({
@@ -544,8 +568,8 @@ function salvarModelo(){
     item:item
   },()=>{
     return modelos.some(m=>
-      idEsperado
-        ? m.ID === idEsperado &&
+      item.ID
+        ? m.ID === item.ID &&
           m.CODIGO === item.CODIGO &&
           m.DESCRICAO_OS === item.DESCRICAO_OS
         : m.CODIGO === item.CODIGO &&
@@ -578,6 +602,7 @@ function excluirModelo(item){
   });
 }
 
+// INICIAR
 carregarDados();
 </script>
 
