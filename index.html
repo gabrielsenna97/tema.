@@ -1,324 +1,250 @@
 
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Biblioteca de Modelos de OS | Oliveira Energia</title>
+<title>Busca Inteligente - Oliveira Energia</title>
 
 <style>
-:root {
-  --verde: #16834b;
-  --verde-escuro: #0d5f36;
-  --fundo: #f1f3f4;
-  --cinza: #e3e7e9;
-  --texto: #263238;
-  --branco: #fff;
-  --vermelho: #c0392b;
-}
-
 * {
   box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--fundo);
-  color: var(--texto);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding: 0 20px 40px;
+  background: #66aa44;
+  color: #f0f9f0;
+  max-width: 1050px;
+  margin: auto;
+  min-height: 100vh;
 }
 
+/* CABEÇALHO */
 header {
   background: white;
-  border-bottom: 4px solid var(--verde);
-  padding: 20px 5%;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 25px;
+  box-shadow: 0 3px 6px rgba(46,125,50,.3);
+  margin-bottom: 30px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 3px solid #d32f2f;
+}
+
+header h2 {
+  text-align: center;
+  color: #2e7d32;
+  font-size: 1.65em;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* TÍTULO */
+h1 {
+  color: white;
+  border-bottom: 3px solid #ffcc33;
+  padding-bottom: 12px;
+  margin-bottom: 25px;
+  font-weight: 700;
+  font-size: 2.2em;
+  text-align: center;
+  text-shadow: 0 0 3px #255d00;
+}
+
+/* BUSCA */
+.busca-area {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+#busca {
+  padding: 15px 20px;
+  width: 100%;
+  font-size: 18px;
+  border: 2px solid #ffcc33;
+  border-radius: 10px;
+  outline-color: #2e7d32;
+  background: #e9f5e9;
+  color: #1b4413;
+  transition: .3s;
+}
+
+#busca:focus {
+  border-color: #2e7d32;
+  box-shadow: 0 0 8px #2e7d32aa;
+  background: #d0f0c0;
+}
+
+.acoes-topo {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.logo h1 {
-  margin: 0;
-  color: var(--verde-escuro);
-  font-size: 21px;
-}
-
-.logo p {
-  margin: 5px 0 0;
-  color: #758087;
-  font-size: 13px;
-}
-
-button {
-  border: 0;
-  border-radius: 6px;
-  padding: 11px 16px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.btn-verde {
-  background: var(--verde);
-  color: white;
-}
-
-.btn-verde:hover {
-  background: var(--verde-escuro);
-}
-
-.btn-cinza {
-  background: #e1e5e7;
-  color: #263238;
-}
-
-.btn-vermelho {
-  background: var(--vermelho);
-  color: white;
-}
-
-.container {
-  width: 92%;
-  max-width: 1250px;
-  margin: 30px auto;
-}
-
-.topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.topo h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.topo p {
-  color: #748087;
-  font-size: 13px;
-}
-
-.pesquisa {
-  display: flex;
   gap: 10px;
-  margin-bottom: 16px;
-}
-
-.pesquisa input {
-  flex: 1;
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid #cbd3d7;
-  border-radius: 7px;
-  font-size: 15px;
-  outline: none;
-}
-
-input:focus, textarea:focus {
-  border-color: var(--verde);
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
 
 .info {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  color: #748087;
   font-size: 13px;
-  margin-bottom: 15px;
+  color: #e7f5e4;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.card {
-  background: white;
-  border: 1px solid #dce2e5;
-  border-radius: 9px;
-  padding: 18px;
-  box-shadow: 0 2px 7px rgba(0,0,0,.04);
-}
-
-.card-topo {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-  align-items: center;
-}
-
-.codigo {
-  color: var(--verde-escuro);
-  font-size: 14px;
+.btn-atualizar {
+  padding: 9px 15px;
+  background: #1b4413;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
   font-weight: bold;
 }
 
-.data {
-  color: #879197;
+.btn-atualizar:hover {
+  background: #10310c;
+}
+
+/* CARTÕES */
+.os-card {
+  background: #c4e1c0;
+  padding: 20px 25px;
+  margin: 15px 0;
+  border-left: 8px solid #2e7d32;
+  border-radius: 12px;
+  box-shadow: 0 5px 10px rgba(46,125,50,.5);
+  transition: .3s;
+  color: #1b4413;
+}
+
+.os-card:hover {
+  box-shadow: 0 8px 20px rgba(46,125,50,.7);
+  transform: translateY(-2px);
+}
+
+.os-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #91bc89;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.os-codigo {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1b5e20;
+}
+
+.os-data {
   font-size: 11px;
+  color: #55734e;
 }
 
-.card h3 {
-  margin: 8px 0;
-  font-size: 16px;
-  line-height: 1.4;
+.os-campo {
+  margin: 13px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
-.sub {
-  color: #68777d;
-  font-size: 13px;
-  margin-bottom: 15px;
-  line-height: 1.5;
+.os-campo strong {
+  color: #2e7d32;
+  font-weight: 700;
 }
 
-.card-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  border-top: 1px solid #edf0f1;
-  padding-top: 13px;
+.campo-conteudo {
+  margin-top: 5px;
+  white-space: pre-wrap;
 }
 
-.card-acoes button {
-  flex: 1;
-  padding: 9px 8px;
+.copiar-btn {
+  margin-left: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: .25s;
+  vertical-align: middle;
 }
 
-.vazio {
-  background: white;
-  padding: 35px;
+.copiar-btn:hover {
+  background: #1b4413;
+}
+
+.copiar-btn.copiado {
+  background: #174d25;
+}
+
+/* MENSAGENS */
+.mensagem {
   text-align: center;
+  padding: 25px 15px;
+  color: #f0f9f0;
+  font-size: 15px;
+}
+
+.erro {
+  color: #fff;
+  background: #a52a2a;
+  padding: 13px;
   border-radius: 8px;
-  color: #718087;
-  grid-column: 1 / -1;
-}
-
-.status {
-  padding: 12px;
-  border-radius: 6px;
-  background: #e8f4ed;
-  color: var(--verde-escuro);
-  margin-bottom: 15px;
-  font-size: 13px;
-  display: none;
-}
-
-.status.erro {
-  background: #fbe9e7;
-  color: #a93226;
-}
-
-.modal-fundo {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.55);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 15px;
-  z-index: 10;
-}
-
-.modal {
-  width: 100%;
-  max-width: 650px;
-  max-height: 92vh;
-  overflow-y: auto;
-  background: white;
-  border-radius: 10px;
-  padding: 24px;
-}
-
-.modal h2 {
-  margin: 0 0 20px;
-  color: var(--verde-escuro);
-}
-
-.campo {
-  margin-bottom: 15px;
-}
-
-.campo label {
-  display: block;
-  font-size: 13px;
-  font-weight: bold;
-  margin-bottom: 7px;
-}
-
-.campo input, .campo textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccd4d8;
-  border-radius: 6px;
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-}
-
-.campo textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-.modal-acoes {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-
-.carregando {
   text-align: center;
-  padding: 35px;
-  color: #65747b;
+  margin: 15px 0;
 }
 
-footer {
+.resultado-vazio {
   text-align: center;
-  padding: 25px;
-  color: #899398;
+  padding: 30px 15px;
+  color: #e7f5e4;
+  font-size: 16px;
+}
+
+.rodape {
+  text-align: center;
+  margin-top: 40px;
+  color: #e0f0dc;
   font-size: 12px;
 }
 
 @media(max-width:600px) {
+  body {
+    padding: 0 12px 30px;
+  }
+
   header {
-    padding: 17px 4%;
+    min-height: 68px;
+    padding: 10px;
   }
 
-  .container {
-    width: 94%;
-    margin: 22px auto;
+  header h2 {
+    font-size: 1.2em;
   }
 
-  .topo button {
-    width: 100%;
+  h1 {
+    font-size: 1.8em;
   }
 
-  .pesquisa {
-    flex-direction: column;
+  #busca {
+    font-size: 16px;
   }
 
-  .pesquisa button {
-    width: 100%;
+  .os-card {
+    padding: 16px;
+    border-left-width: 6px;
   }
 
-  .modal {
-    padding: 18px;
+  .copiar-btn {
+    margin-top: 5px;
   }
 }
 </style>
@@ -327,205 +253,111 @@ footer {
 <body>
 
 <header>
-  <div class="logo">
-    <h1>OLIVEIRA ENERGIA</h1>
-    <p>Biblioteca de Modelos de Ordens de Serviço</p>
-  </div>
-
-  <button class="btn-verde" onclick="abrirNovo()">
-    + NOVO MODELO
-  </button>
+  <h2>Preenchimento de ordem de serviço</h2>
 </header>
 
-<main class="container">
+<h1>Consulta de OS</h1>
 
-  <div class="topo">
-    <div>
-      <h2>Modelos de Ordens de Serviço</h2>
-      <p>Consulte, cadastre e gerencie os modelos de OS.</p>
-    </div>
-  </div>
-
-  <div id="mensagem" class="status"></div>
-
-  <div class="pesquisa">
-    <input
-      type="search"
-      id="busca"
-      placeholder="Pesquisar por código, descrição ou serviço..."
-      oninput="renderizar()"
-    >
-    <button class="btn-cinza" onclick="carregarModelos()">
-      ATUALIZAR
-    </button>
-  </div>
-
-  <div class="info">
-    <span id="quantidade">0 modelos cadastrados</span>
-    <span id="situacao">Conectando...</span>
-  </div>
-
-  <div id="lista" class="grid">
-    <div class="carregando">Carregando modelos...</div>
-  </div>
-
-</main>
-
-<footer>
-  Oliveira Energia · UTE Maués
-</footer>
-
-<div class="modal-fundo" id="modalFundo">
-  <div class="modal">
-
-    <h2 id="tituloModal">Novo modelo de OS</h2>
-
-    <input type="hidden" id="id">
-
-    <div class="campo">
-      <label>Código</label>
-      <input id="codigo" placeholder="Ex.: 001">
-    </div>
-
-    <div class="campo">
-      <label>Descrição da OS</label>
-      <textarea id="descricaoOS" placeholder="Digite a descrição da OS"></textarea>
-    </div>
-
-    <div class="campo">
-      <label>Descrição da Sub OS</label>
-      <textarea id="descricaoSubOS" placeholder="Digite a descrição da Sub OS"></textarea>
-    </div>
-
-    <div class="campo">
-      <label>Serviço realizado</label>
-      <textarea id="servicoRealizado" placeholder="Digite o serviço realizado"></textarea>
-    </div>
-
-    <div class="modal-acoes">
-      <button class="btn-cinza" onclick="fecharModal()">CANCELAR</button>
-      <button class="btn-verde" id="btnSalvar" onclick="salvarModelo()">SALVAR MODELO</button>
-    </div>
-
-  </div>
+<div class="busca-area">
+  <input
+    type="text"
+    id="busca"
+    placeholder="Buscar OS..."
+    autocomplete="off"
+    spellcheck="false"
+    oninput="filtrar()"
+  >
 </div>
 
+<div class="acoes-topo">
+  <span class="info" id="quantidade">Carregando modelos...</span>
+  <button class="btn-atualizar" onclick="carregarDados()">
+    ↻ ATUALIZAR
+  </button>
+</div>
+
+<div id="mensagem" class="mensagem">
+  Conectando à biblioteca de modelos...
+</div>
+
+<div id="resultados"></div>
+
+<div class="rodape">
+  OLIVEIRA ENERGIA · UTE MAUÉS
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+
 <script>
+/* ENDEREÇO DA SUA PLANILHA VIA APPS SCRIPT */
 const API_URL = "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
 
-let modelos = [];
+let dados = [];
+let fuse = null;
 
-function mostrarMensagem(texto, erro = false) {
-  const el = document.getElementById("mensagem");
-  el.textContent = texto;
-  el.className = erro ? "status erro" : "status";
-  el.style.display = "block";
+async function carregarDados() {
+  const mensagem = document.getElementById("mensagem");
+  const quantidade = document.getElementById("quantidade");
+  const resultados = document.getElementById("resultados");
 
-  setTimeout(() => {
-    el.style.display = "none";
-  }, 6000);
-}
-
-async function carregarModelos() {
-  const lista = document.getElementById("lista");
-  const situacao = document.getElementById("situacao");
-
-  lista.innerHTML = '<div class="carregando">Carregando modelos...</div>';
-  situacao.textContent = "Conectando...";
+  mensagem.style.display = "block";
+  mensagem.textContent = "Atualizando biblioteca...";
+  resultados.innerHTML = "";
+  quantidade.textContent = "Consultando planilha...";
 
   try {
-    const resposta = await fetch(API_URL);
+    const resposta = await fetch(API_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
 
     if (!resposta.ok) {
-      throw new Error("Erro HTTP " + resposta.status);
+      throw new Error("Erro HTTP: " + resposta.status);
     }
 
-    const dados = await resposta.json();
+    const retorno = await resposta.json();
 
-    if (!dados.sucesso) {
-      throw new Error(dados.mensagem || "Falha ao consultar a planilha.");
+    if (!retorno.sucesso) {
+      throw new Error(retorno.mensagem || "Falha ao consultar planilha.");
     }
 
-    modelos = Array.isArray(dados.modelos) ? dados.modelos : [];
-    situacao.textContent = "Conectado à planilha";
-    renderizar();
+    dados = Array.isArray(retorno.modelos) ? retorno.modelos : [];
+
+    fuse = new Fuse(dados, {
+      keys: [
+        "CODIGO",
+        "DESCRICAO_OS",
+        "DESCRICAO_SUB_OS",
+        "SERVICO_REALIZADO"
+      ],
+      threshold: 0.4,
+      includeScore: true,
+      ignoreLocation: true,
+      minMatchCharLength: 2
+    });
+
+    mensagem.style.display = "none";
+    quantidade.textContent = dados.length + " modelos disponíveis";
+
+    filtrar();
 
   } catch (erro) {
-    console.error(erro);
+    console.error("Erro:", erro);
 
-    lista.innerHTML = `
-      <div class="vazio">
-        <strong>Não foi possível carregar os modelos.</strong>
-        <p>Verifique a implantação do Apps Script e a conexão.</p>
-        <button class="btn-cinza" onclick="carregarModelos()">TENTAR NOVAMENTE</button>
-      </div>
-    `;
+    quantidade.textContent = "Falha na conexão";
 
-    situacao.textContent = "Falha na conexão";
-    mostrarMensagem("Erro ao consultar a planilha: " + erro.message, true);
+    mensagem.innerHTML =
+      '<div class="erro">Não foi possível carregar a biblioteca.<br>' +
+      escapar(erro.message) +
+      '<br><br>Verifique a implantação do Apps Script.</div>';
+
+    resultados.innerHTML = "";
   }
 }
 
-function renderizar() {
-  const lista = document.getElementById("lista");
-  const busca = document.getElementById("busca").value.toLowerCase().trim();
-
-  const filtrados = modelos.filter(item => {
-    const texto = [
-      item.CODIGO,
-      item.DESCRICAO_OS,
-      item.DESCRICAO_SUB_OS,
-      item.SERVICO_REALIZADO
-    ].join(" ").toLowerCase();
-
-    return texto.includes(busca);
-  });
-
-  document.getElementById("quantidade").textContent =
-    filtrados.length + (filtrados.length === 1
-      ? " modelo encontrado"
-      : " modelos encontrados");
-
-  if (!filtrados.length) {
-    lista.innerHTML = `
-      <div class="vazio">
-        <strong>Nenhum modelo encontrado.</strong>
-        <p>Cadastre um novo modelo ou altere a pesquisa.</p>
-      </div>
-    `;
-    return;
-  }
-
-  lista.innerHTML = filtrados.map(item => `
-    <article class="card">
-      <div class="card-topo">
-        <span class="codigo">OS Nº ${escapar(item.CODIGO)}</span>
-        <span class="data">${escapar(item.ATUALIZADO_EM)}</span>
-      </div>
-
-      <h3>${escapar(item.DESCRICAO_OS || "Sem descrição")}</h3>
-
-      <div class="sub">
-        ${escapar(item.DESCRICAO_SUB_OS || "Sem Sub OS")}
-      </div>
-
-      <div class="card-acoes">
-        <button class="btn-verde" onclick="copiarModelo('${escaparAtributo(item.ID)}')">
-          COPIAR
-        </button>
-        <button class="btn-cinza" onclick="editarModelo('${escaparAtributo(item.ID)}')">
-          EDITAR
-        </button>
-        <button class="btn-vermelho" onclick="excluirModelo('${escaparAtributo(item.ID)}')">
-          EXCLUIR
-        </button>
-      </div>
-    </article>
-  `).join("");
-}
-
-function escapar(valor) {
-  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+/* ESCAPAR CONTEÚDO PARA EXIBIÇÃO SEGURA */
+function escapar(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, caractere => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -534,146 +366,111 @@ function escapar(valor) {
   })[caractere]);
 }
 
-function escaparAtributo(valor) {
-  return String(valor ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-}
-
-function abrirNovo() {
-  document.getElementById("tituloModal").textContent = "Novo modelo de OS";
-  document.getElementById("id").value = "";
-  document.getElementById("codigo").value = "";
-  document.getElementById("descricaoOS").value = "";
-  document.getElementById("descricaoSubOS").value = "";
-  document.getElementById("servicoRealizado").value = "";
-  document.getElementById("modalFundo").style.display = "flex";
-}
-
-function fecharModal() {
-  document.getElementById("modalFundo").style.display = "none";
-}
-
-function editarModelo(id) {
-  const item = modelos.find(m => String(m.ID) === String(id));
-  if (!item) return;
-
-  document.getElementById("tituloModal").textContent = "Editar modelo de OS";
-  document.getElementById("id").value = item.ID || "";
-  document.getElementById("codigo").value = item.CODIGO || "";
-  document.getElementById("descricaoOS").value = item.DESCRICAO_OS || "";
-  document.getElementById("descricaoSubOS").value = item.DESCRICAO_SUB_OS || "";
-  document.getElementById("servicoRealizado").value = item.SERVICO_REALIZADO || "";
-
-  document.getElementById("modalFundo").style.display = "flex";
-}
-
-async function enviarDados(dados) {
-  const resposta = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "text/plain;charset=utf-8"
-    },
-    body: JSON.stringify(dados)
-  });
-
-  const resultado = await resposta.json();
-
-  if (!resultado.sucesso) {
-    throw new Error(resultado.mensagem || "Operação não concluída.");
-  }
-
-  return resultado;
-}
-
-async function salvarModelo() {
-  const botao = document.getElementById("btnSalvar");
-
-  const item = {
-    ID: document.getElementById("id").value,
-    CODIGO: document.getElementById("codigo").value.trim(),
-    DESCRICAO_OS: document.getElementById("descricaoOS").value.trim(),
-    DESCRICAO_SUB_OS: document.getElementById("descricaoSubOS").value.trim(),
-    SERVICO_REALIZADO: document.getElementById("servicoRealizado").value.trim()
-  };
-
-  if (!item.CODIGO || !item.DESCRICAO_OS) {
-    mostrarMensagem("Preencha o código e a descrição da OS.", true);
-    return;
-  }
-
-  botao.disabled = true;
-  botao.textContent = "SALVANDO...";
-
-  try {
-    await enviarDados({
-      acao: "salvar",
-      item: item
-    });
-
-    fecharModal();
-    mostrarMensagem("Modelo salvo com sucesso.");
-    await carregarModelos();
-
-  } catch (erro) {
-    console.error(erro);
-    mostrarMensagem("Erro ao salvar: " + erro.message, true);
-  } finally {
-    botao.disabled = false;
-    botao.textContent = "SALVAR MODELO";
-  }
-}
-
-async function excluirModelo(id) {
-  const item = modelos.find(m => String(m.ID) === String(id));
-  if (!item) return;
-
-  if (!confirm("Deseja realmente excluir o modelo OS " + item.CODIGO + "?")) {
-    return;
-  }
-
-  try {
-    await enviarDados({
-      acao: "excluir",
-      id: id
-    });
-
-    mostrarMensagem("Modelo excluído com sucesso.");
-    await carregarModelos();
-
-  } catch (erro) {
-    console.error(erro);
-    mostrarMensagem("Erro ao excluir: " + erro.message, true);
-  }
-}
-
-async function copiarModelo(id) {
-  const item = modelos.find(m => String(m.ID) === String(id));
-  if (!item) return;
-
-  const texto =
-`CÓDIGO: ${item.CODIGO || ""}
-
-DESCRIÇÃO DA OS:
-${item.DESCRICAO_OS || ""}
-
-DESCRIÇÃO DA SUB OS:
-${item.DESCRICAO_SUB_OS || ""}
-
-SERVIÇO REALIZADO:
-${item.SERVICO_REALIZADO || ""}`;
-
+/* COPIAR TEXTO */
+async function copiarTexto(texto, botao) {
   try {
     await navigator.clipboard.writeText(texto);
-    mostrarMensagem("Modelo copiado para a área de transferência.");
+
+    const original = botao.textContent;
+    botao.textContent = "Copiado!";
+    botao.classList.add("copiado");
+
+    setTimeout(() => {
+      botao.textContent = original;
+      botao.classList.remove("copiado");
+    }, 1500);
+
   } catch (erro) {
-    mostrarMensagem("Não foi possível copiar. Verifique a permissão do navegador.", true);
+    alert("Não foi possível copiar. Verifique a permissão do navegador.");
   }
 }
 
-document.getElementById("modalFundo").addEventListener("click", function(event) {
-  if (event.target === this) fecharModal();
-});
+/* GERAR BOTÃO DE CÓPIA */
+function botaoCopiar(texto) {
+  const seguro = escapar(texto);
 
-carregarModelos();
+  return `
+    <button
+      class="copiar-btn"
+      data-texto="${seguro}"
+      onclick="copiarTexto(this.dataset.texto, this)"
+    >Copiar</button>
+  `;
+}
+
+/* FILTRAGEM INTELIGENTE */
+function filtrar() {
+  const termo = document.getElementById("busca").value.trim();
+  const container = document.getElementById("resultados");
+
+  container.innerHTML = "";
+
+  if (!fuse) return;
+
+  if (termo === "") {
+    document.getElementById("quantidade").textContent =
+      dados.length + " modelos disponíveis";
+    return;
+  }
+
+  const resultados = fuse.search(termo);
+
+  document.getElementById("quantidade").textContent =
+    resultados.length + " resultado(s) encontrado(s)";
+
+  if (resultados.length === 0) {
+    container.innerHTML =
+      '<div class="resultado-vazio">Nenhuma OS encontrada.</div>';
+    return;
+  }
+
+  resultados.forEach(r => {
+    const d = r.item;
+
+    const card = document.createElement("div");
+    card.className = "os-card";
+
+    card.innerHTML = `
+      <div class="os-cabecalho">
+        <span class="os-codigo">
+          CÓDIGO: ${escapar(d.CODIGO)}
+        </span>
+        <span class="os-data">
+          ${escapar(d.ATUALIZADO_EM || "")}
+        </span>
+      </div>
+
+      <div class="os-campo">
+        <strong>Descrição:</strong>
+        ${botaoCopiar(d.DESCRICAO_OS || "")}
+        <div class="campo-conteudo">
+          ${escapar(d.DESCRICAO_OS || "")}
+        </div>
+      </div>
+
+      <div class="os-campo">
+        <strong>Sub:</strong>
+        ${botaoCopiar(d.DESCRICAO_SUB_OS || "")}
+        <div class="campo-conteudo">
+          ${escapar(d.DESCRICAO_SUB_OS || "")}
+        </div>
+      </div>
+
+      <div class="os-campo">
+        <strong>Serviço:</strong>
+        ${botaoCopiar(d.SERVICO_REALIZADO || "")}
+        <div class="campo-conteudo">
+          ${escapar(d.SERVICO_REALIZADO || "")}
+        </div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+/* INICIAR */
+carregarDados();
 </script>
 
 </body>
