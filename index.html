@@ -2,475 +2,555 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Busca Inteligente - Oliveira Energia</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <title>Busca Inteligente - Oliveira Energia</title>
 
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  padding: 0 20px 40px;
-  background: #66aa44;
-  color: #f0f9f0;
-  max-width: 1050px;
-  margin: auto;
-  min-height: 100vh;
-}
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
 
-/* CABEÇALHO */
-header {
-  background: white;
-  min-height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 25px;
-  box-shadow: 0 3px 6px rgba(46,125,50,.3);
-  margin-bottom: 30px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  border-bottom: 3px solid #d32f2f;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-header h2 {
-  text-align: center;
-  color: #2e7d32;
-  font-size: 1.65em;
-  font-weight: 700;
-  margin: 0;
-}
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #66aa44;
+      color: #ffffff;
+    }
 
-/* TÍTULO */
-h1 {
-  color: white;
-  border-bottom: 3px solid #ffcc33;
-  padding-bottom: 12px;
-  margin-bottom: 25px;
-  font-weight: 700;
-  font-size: 2.2em;
-  text-align: center;
-  text-shadow: 0 0 3px #255d00;
-}
+    header {
+      background: #ffffff;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 4px solid #c62828;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 10px;
+    }
 
-/* BUSCA */
-.busca-area {
-  position: relative;
-  margin-bottom: 18px;
-}
+    header h1 {
+      color: #25833a;
+      font-size: 23px;
+      text-align: center;
+      margin: 0;
+    }
 
-#busca {
-  padding: 15px 20px;
-  width: 100%;
-  font-size: 18px;
-  border: 2px solid #ffcc33;
-  border-radius: 10px;
-  outline-color: #2e7d32;
-  background: #e9f5e9;
-  color: #1b4413;
-  transition: .3s;
-}
+    main {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 25px 18px 50px;
+    }
 
-#busca:focus {
-  border-color: #2e7d32;
-  box-shadow: 0 0 8px #2e7d32aa;
-  background: #d0f0c0;
-}
+    h2 {
+      text-align: center;
+      color: #ffffff;
+      font-size: 27px;
+      margin: 12px 0 8px;
+    }
 
-.acoes-topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
+    .linha-titulo {
+      width: 90px;
+      height: 4px;
+      background: #f1d34b;
+      margin: 0 auto 25px;
+      border-radius: 5px;
+    }
 
-.info {
-  font-size: 13px;
-  color: #e7f5e4;
-}
+    #busca {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #e5cb42;
+      border-radius: 9px;
+      background: #e8f3e4;
+      color: #174d25;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 15px;
+    }
 
-.btn-atualizar {
-  padding: 9px 15px;
-  background: #1b4413;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  cursor: pointer;
-  font-weight: bold;
-}
+    #busca:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
+    }
 
-.btn-atualizar:hover {
-  background: #10310c;
-}
+    .informacoes {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 5px 0 16px;
+      font-size: 13px;
+      color: #ffffff;
+    }
 
-/* CARTÕES */
-.os-card {
-  background: #c4e1c0;
-  padding: 20px 25px;
-  margin: 15px 0;
-  border-left: 8px solid #2e7d32;
-  border-radius: 12px;
-  box-shadow: 0 5px 10px rgba(46,125,50,.5);
-  transition: .3s;
-  color: #1b4413;
-}
+    #status {
+      font-weight: bold;
+    }
 
-.os-card:hover {
-  box-shadow: 0 8px 20px rgba(46,125,50,.7);
-  transform: translateY(-2px);
-}
+    #quantidade {
+      background: rgba(0,0,0,0.15);
+      padding: 6px 10px;
+      border-radius: 20px;
+    }
 
-.os-cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid #91bc89;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-}
+    .os-card {
+      background: #c4e1c0;
+      color: #164c25;
+      border-left: 6px solid #218838;
+      border-radius: 9px;
+      padding: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.14);
+    }
 
-.os-codigo {
-  font-size: 17px;
-  font-weight: 800;
-  color: #1b5e20;
-}
+    .os-codigo {
+      display: inline-block;
+      background: #218838;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-weight: bold;
+      margin-bottom: 13px;
+      font-size: 14px;
+    }
 
-.os-data {
-  font-size: 11px;
-  color: #55734e;
-}
+    .campo {
+      margin-bottom: 13px;
+    }
 
-.os-campo {
-  margin: 13px 0;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
+    .campo:last-child {
+      margin-bottom: 0;
+    }
 
-.os-campo strong {
-  color: #2e7d32;
-  font-weight: 700;
-}
+    .campo-titulo {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #397344;
+      margin-bottom: 5px;
+    }
 
-.campo-conteudo {
-  margin-top: 5px;
-  white-space: pre-wrap;
-}
+    .campo-conteudo {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-.copiar-btn {
-  margin-left: 8px;
-  padding: 6px 12px;
-  font-size: 12px;
-  background: #2e7d32;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: .25s;
-  vertical-align: middle;
-}
+    .campo-texto {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-.copiar-btn:hover {
-  background: #1b4413;
-}
+    .copiar {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 11px;
+      background: #218838;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.copiar-btn.copiado {
-  background: #174d25;
-}
+    .copiar:hover {
+      background: #176b2b;
+    }
 
-/* MENSAGENS */
-.mensagem {
-  text-align: center;
-  padding: 25px 15px;
-  color: #f0f9f0;
-  font-size: 15px;
-}
+    .copiar.copiado {
+      background: #343a40;
+    }
 
-.erro {
-  color: #fff;
-  background: #a52a2a;
-  padding: 13px;
-  border-radius: 8px;
-  text-align: center;
-  margin: 15px 0;
-}
+    .copiar:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-.resultado-vazio {
-  text-align: center;
-  padding: 30px 15px;
-  color: #e7f5e4;
-  font-size: 16px;
-}
+    .mensagem-vazia {
+      text-align: center;
+      padding: 30px 15px;
+      background: rgba(0,0,0,0.12);
+      border-radius: 9px;
+      color: #ffffff;
+      line-height: 1.6;
+    }
 
-.rodape {
-  text-align: center;
-  margin-top: 40px;
-  color: #e0f0dc;
-  font-size: 12px;
-}
+    .atualizar {
+      display: block;
+      margin: 0 auto 18px;
+      border: 1px solid rgba(255,255,255,0.7);
+      background: rgba(0,0,0,0.12);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 9px 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-@media(max-width:600px) {
-  body {
-    padding: 0 12px 30px;
-  }
+    .atualizar:hover {
+      background: rgba(0,0,0,0.22);
+    }
 
-  header {
-    min-height: 68px;
-    padding: 10px;
-  }
+    @media (max-width: 600px) {
+      header {
+        height: 68px;
+      }
 
-  header h2 {
-    font-size: 1.2em;
-  }
+      header h1 {
+        font-size: 18px;
+      }
 
-  h1 {
-    font-size: 1.8em;
-  }
+      main {
+        padding: 20px 12px 35px;
+      }
 
-  #busca {
-    font-size: 16px;
-  }
+      h2 {
+        font-size: 24px;
+      }
 
-  .os-card {
-    padding: 16px;
-    border-left-width: 6px;
-  }
+      .os-card {
+        padding: 13px;
+      }
 
-  .copiar-btn {
-    margin-top: 5px;
-  }
-}
-</style>
+      .campo-conteudo {
+        gap: 7px;
+      }
+
+      .copiar {
+        padding: 8px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
 <header>
-  <h2>Preenchimento de ordem de serviço</h2>
+  <h1>Preenchimento de ordem de serviço</h1>
 </header>
 
-<h1>Consulta de OS</h1>
+<main>
 
-<div class="busca-area">
+  <h2>Consulta de OS</h2>
+  <div class="linha-titulo"></div>
+
   <input
-    type="text"
+    type="search"
     id="busca"
-    placeholder="Buscar OS..."
+    placeholder="Pesquise por código, descrição ou serviço..."
     autocomplete="off"
-    spellcheck="false"
-    oninput="filtrar()"
   >
-</div>
 
-<div class="acoes-topo">
-  <span class="info" id="quantidade">Carregando modelos...</span>
-  <button class="btn-atualizar" onclick="carregarDados()">
-    ↻ ATUALIZAR
+  <div class="informacoes">
+    <span id="status">Conectando à biblioteca...</span>
+    <span id="quantidade">0 modelos</span>
+  </div>
+
+  <button
+    class="atualizar"
+    id="botaoAtualizar"
+    type="button"
+    onclick="carregarDados()"
+  >
+    ↻ ATUALIZAR BIBLIOTECA
   </button>
-</div>
 
-<div id="mensagem" class="mensagem">
-  Conectando à biblioteca de modelos...
-</div>
+  <div id="resultados"></div>
 
-<div id="resultados"></div>
-
-<div class="rodape">
-  OLIVEIRA ENERGIA · UTE MAUÉS
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+</main>
 
 <script>
-/* ENDEREÇO DA SUA PLANILHA VIA APPS SCRIPT */
-const API_URL = "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
+  // =========================================
+  // CONFIGURAÇÃO DA CONEXÃO
+  // =========================================
 
-let dados = [];
-let fuse = null;
+  const API_URL =
+    "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIvH6dcJvMwoTgiPgWq44wP88epcayDWr6YjCtJdvZ-Ab5F/exec";
 
-async function carregarDados() {
-  const mensagem = document.getElementById("mensagem");
-  const quantidade = document.getElementById("quantidade");
-  const resultados = document.getElementById("resultados");
+  let modelos = [];
+  let fuse = null;
+  let scriptBiblioteca = null;
+  let temporizadorBusca = null;
 
-  mensagem.style.display = "block";
-  mensagem.textContent = "Atualizando biblioteca...";
-  resultados.innerHTML = "";
-  quantidade.textContent = "Consultando planilha...";
+  // =========================================
+  // PROTEÇÃO DE TEXTO HTML
+  // =========================================
 
-  try {
-    const resposta = await fetch(API_URL, {
-      method: "GET",
-      cache: "no-store"
+  function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, function(caractere) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[caractere];
     });
+  }
 
-    if (!resposta.ok) {
-      throw new Error("Erro HTTP: " + resposta.status);
+  // =========================================
+  // CARREGAR MODELOS DA PLANILHA
+  // =========================================
+
+  function carregarDados() {
+    const status = document.getElementById("status");
+    const resultados = document.getElementById("resultados");
+    const quantidade = document.getElementById("quantidade");
+    const botao = document.getElementById("botaoAtualizar");
+
+    status.textContent = "Carregando biblioteca...";
+    botao.disabled = true;
+    quantidade.textContent = "Carregando...";
+
+    if (scriptBiblioteca) {
+      scriptBiblioteca.remove();
+      scriptBiblioteca = null;
     }
 
-    const retorno = await resposta.json();
+    delete window.receberModelosOS;
 
-    if (!retorno.sucesso) {
-      throw new Error(retorno.mensagem || "Falha ao consultar planilha.");
+    const callback = "receberModelosOS";
+
+    window[callback] = function(data) {
+      if (data && data.sucesso === true) {
+        modelos = Array.isArray(data.modelos)
+          ? data.modelos
+          : [];
+
+        montarBusca();
+
+        status.textContent = "Biblioteca carregada com sucesso.";
+
+        filtrar();
+
+      } else {
+        status.textContent =
+          "Erro: " +
+          (data && data.mensagem
+            ? data.mensagem
+            : "Não foi possível consultar a planilha.");
+
+        quantidade.textContent = "0 modelos";
+
+        resultados.innerHTML =
+          '<div class="mensagem-vazia">' +
+          'Não foi possível carregar os modelos.' +
+          '</div>';
+      }
+
+      botao.disabled = false;
+
+      delete window[callback];
+
+      if (scriptBiblioteca) {
+        scriptBiblioteca.remove();
+        scriptBiblioteca = null;
+      }
+    };
+
+    const script = document.createElement("script");
+
+    script.src =
+      API_URL +
+      "?callback=" + callback +
+      "&t=" + Date.now();
+
+    script.onerror = function() {
+      status.textContent = "Falha na conexão com a planilha.";
+
+      quantidade.textContent = "0 modelos";
+
+      resultados.innerHTML =
+        '<div class="mensagem-vazia">' +
+        'Não foi possível carregar a biblioteca.<br>' +
+        'Verifique a implantação do Apps Script.' +
+        '</div>';
+
+      botao.disabled = false;
+
+      delete window[callback];
+
+      script.remove();
+      scriptBiblioteca = null;
+    };
+
+    scriptBiblioteca = script;
+
+    document.body.appendChild(script);
+  }
+
+  // =========================================
+  // CONFIGURAR BUSCA INTELIGENTE
+  // =========================================
+
+  function montarBusca() {
+    if (typeof Fuse === "undefined") {
+      document.getElementById("status").textContent =
+        "Não foi possível carregar o mecanismo de busca.";
+
+      return;
     }
 
-    dados = Array.isArray(retorno.modelos) ? retorno.modelos : [];
-
-    fuse = new Fuse(dados, {
+    fuse = new Fuse(modelos, {
       keys: [
         "CODIGO",
         "DESCRICAO_OS",
         "DESCRICAO_SUB_OS",
         "SERVICO_REALIZADO"
       ],
+
       threshold: 0.4,
       includeScore: true,
       ignoreLocation: true,
       minMatchCharLength: 2
     });
-
-    mensagem.style.display = "none";
-    quantidade.textContent = dados.length + " modelos disponíveis";
-
-    filtrar();
-
-  } catch (erro) {
-    console.error("Erro:", erro);
-
-    quantidade.textContent = "Falha na conexão";
-
-    mensagem.innerHTML =
-      '<div class="erro">Não foi possível carregar a biblioteca.<br>' +
-      escapar(erro.message) +
-      '<br><br>Verifique a implantação do Apps Script.</div>';
-
-    resultados.innerHTML = "";
   }
-}
 
-/* ESCAPAR CONTEÚDO PARA EXIBIÇÃO SEGURA */
-function escapar(texto) {
-  return String(texto ?? "").replace(/[&<>"']/g, caractere => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[caractere]);
-}
+  // =========================================
+  // FILTRAR RESULTADOS
+  // =========================================
 
-/* COPIAR TEXTO */
-async function copiarTexto(texto, botao) {
-  try {
-    await navigator.clipboard.writeText(texto);
+  function filtrar() {
+    const busca = document.getElementById("busca").value.trim();
 
-    const original = botao.textContent;
+    const resultados = document.getElementById("resultados");
+
+    let encontrados = modelos;
+
+    if (busca.length >= 2 && fuse) {
+      encontrados = fuse.search(busca).map(item => item.item);
+    }
+
+    document.getElementById("quantidade").textContent =
+      encontrados.length + " modelos";
+
+    if (encontrados.length === 0) {
+      resultados.innerHTML =
+        '<div class="mensagem-vazia">' +
+        'Nenhum modelo encontrado.<br>' +
+        'Tente pesquisar com outros termos.' +
+        '</div>';
+
+      return;
+    }
+
+    resultados.innerHTML = encontrados.map(modelo => `
+      <div class="os-card">
+
+        <div class="os-codigo">
+          CÓDIGO: ${escaparHTML(modelo.CODIGO || "Não informado")}
+        </div>
+
+        ${criarCampo("DESCRIÇÃO DA OS", modelo.DESCRICAO_OS)}
+
+        ${criarCampo("DESCRIÇÃO SUB OS", modelo.DESCRICAO_SUB_OS)}
+
+        ${criarCampo("SERVIÇO REALIZADO", modelo.SERVICO_REALIZADO)}
+
+      </div>
+    `).join("");
+  }
+
+  // =========================================
+  // MONTAR CAMPOS E BOTÕES COPIAR
+  // =========================================
+
+  function criarCampo(titulo, texto) {
+    const valor = String(texto || "").trim();
+
+    return `
+      <div class="campo">
+
+        <span class="campo-titulo">
+          ${titulo}
+        </span>
+
+        <div class="campo-conteudo">
+
+          <div class="campo-texto">
+            ${escaparHTML(valor || "Não informado")}
+          </div>
+
+          <button
+            class="copiar"
+            type="button"
+            data-texto="${escaparHTML(valor)}"
+            onclick="copiarTexto(this)"
+            ${valor ? "" : "disabled"}
+          >
+            Copiar
+          </button>
+
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================
+  // COPIAR TEXTO
+  // =========================================
+
+  async function copiarTexto(botao) {
+    const texto = botao.dataset.texto || "";
+
+    try {
+      await navigator.clipboard.writeText(texto);
+
+    } catch (erro) {
+      const campo = document.createElement("textarea");
+
+      campo.value = texto;
+      campo.style.position = "fixed";
+      campo.style.opacity = "0";
+
+      document.body.appendChild(campo);
+
+      campo.select();
+      document.execCommand("copy");
+
+      campo.remove();
+    }
+
     botao.textContent = "Copiado!";
     botao.classList.add("copiado");
 
     setTimeout(() => {
-      botao.textContent = original;
+      botao.textContent = "Copiar";
       botao.classList.remove("copiado");
     }, 1500);
-
-  } catch (erro) {
-    alert("Não foi possível copiar. Verifique a permissão do navegador.");
-  }
-}
-
-/* GERAR BOTÃO DE CÓPIA */
-function botaoCopiar(texto) {
-  const seguro = escapar(texto);
-
-  return `
-    <button
-      class="copiar-btn"
-      data-texto="${seguro}"
-      onclick="copiarTexto(this.dataset.texto, this)"
-    >Copiar</button>
-  `;
-}
-
-/* FILTRAGEM INTELIGENTE */
-function filtrar() {
-  const termo = document.getElementById("busca").value.trim();
-  const container = document.getElementById("resultados");
-
-  container.innerHTML = "";
-
-  if (!fuse) return;
-
-  if (termo === "") {
-    document.getElementById("quantidade").textContent =
-      dados.length + " modelos disponíveis";
-    return;
   }
 
-  const resultados = fuse.search(termo);
+  // =========================================
+  // EVENTO DA PESQUISA
+  // =========================================
 
-  document.getElementById("quantidade").textContent =
-    resultados.length + " resultado(s) encontrado(s)";
+  document.getElementById("busca").addEventListener("input", function() {
+    clearTimeout(temporizadorBusca);
 
-  if (resultados.length === 0) {
-    container.innerHTML =
-      '<div class="resultado-vazio">Nenhuma OS encontrada.</div>';
-    return;
-  }
-
-  resultados.forEach(r => {
-    const d = r.item;
-
-    const card = document.createElement("div");
-    card.className = "os-card";
-
-    card.innerHTML = `
-      <div class="os-cabecalho">
-        <span class="os-codigo">
-          CÓDIGO: ${escapar(d.CODIGO)}
-        </span>
-        <span class="os-data">
-          ${escapar(d.ATUALIZADO_EM || "")}
-        </span>
-      </div>
-
-      <div class="os-campo">
-        <strong>Descrição:</strong>
-        ${botaoCopiar(d.DESCRICAO_OS || "")}
-        <div class="campo-conteudo">
-          ${escapar(d.DESCRICAO_OS || "")}
-        </div>
-      </div>
-
-      <div class="os-campo">
-        <strong>Sub:</strong>
-        ${botaoCopiar(d.DESCRICAO_SUB_OS || "")}
-        <div class="campo-conteudo">
-          ${escapar(d.DESCRICAO_SUB_OS || "")}
-        </div>
-      </div>
-
-      <div class="os-campo">
-        <strong>Serviço:</strong>
-        ${botaoCopiar(d.SERVICO_REALIZADO || "")}
-        <div class="campo-conteudo">
-          ${escapar(d.SERVICO_REALIZADO || "")}
-        </div>
-      </div>
-    `;
-
-    container.appendChild(card);
+    temporizadorBusca = setTimeout(filtrar, 150);
   });
-}
 
-/* INICIAR */
-carregarDados();
+  // =========================================
+  // INICIALIZAÇÃO
+  // =========================================
+
+  document.addEventListener("DOMContentLoaded", carregarDados);
+
 </script>
 
 </body>
