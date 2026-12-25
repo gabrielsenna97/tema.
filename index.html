@@ -19,7 +19,7 @@ body{
 }
 
 header{
-  background:#fff;
+  background:white;
   height:80px;
   display:flex;
   align-items:center;
@@ -47,7 +47,6 @@ h1{
   color:white;
   text-align:center;
   font-size:27px;
-  margin-bottom:8px;
 }
 
 .linha{
@@ -82,7 +81,6 @@ button{
   padding:10px 14px;
   cursor:pointer;
   font-weight:bold;
-  transition:.2s;
 }
 
 button:hover{filter:brightness(.92)}
@@ -121,9 +119,7 @@ button:hover{filter:brightness(.92)}
   margin-bottom:12px;
 }
 
-.campo{
-  margin:10px 0;
-}
+.campo{margin:10px 0}
 
 .campo strong{
   display:block;
@@ -149,7 +145,6 @@ button:hover{filter:brightness(.92)}
   color:white;
   font-size:12px;
   padding:7px 10px;
-  flex-shrink:0;
 }
 
 .acoes{
@@ -161,15 +156,8 @@ button:hover{filter:brightness(.92)}
   padding-top:12px;
 }
 
-.btn-editar{
-  background:#555;
-  color:white;
-}
-
-.btn-excluir{
-  background:#b72c2c;
-  color:white;
-}
+.btn-editar{background:#555;color:white}
+.btn-excluir{background:#b72c2c;color:white}
 
 .vazio{
   text-align:center;
@@ -197,7 +185,6 @@ button:hover{filter:brightness(.92)}
   background:#f3f7f1;
   border-radius:12px;
   padding:22px;
-  box-shadow:0 5px 25px #0005;
 }
 
 .modal-conteudo h2{
@@ -232,15 +219,8 @@ button:hover{filter:brightness(.92)}
   margin-top:18px;
 }
 
-.btn-salvar{
-  background:#26783a;
-  color:white;
-}
-
-.btn-cancelar{
-  background:#777;
-  color:white;
-}
+.btn-salvar{background:#26783a;color:white}
+.btn-cancelar{background:#777;color:white}
 
 @media(max-width:600px){
   header h2{font-size:17px}
@@ -265,9 +245,7 @@ button:hover{filter:brightness(.92)}
 
   <div class="topo">
     <input id="pesquisa" type="search"
-      placeholder="Pesquisar código, descrição ou serviço..."
-      oninput="filtrarModelos()">
-
+      placeholder="Pesquisar código, descrição ou serviço...">
     <button class="btn-adicionar" onclick="novoModelo()">
       + ADICIONAR MODELO
     </button>
@@ -278,10 +256,8 @@ button:hover{filter:brightness(.92)}
 
 </div>
 
-<!-- MODAL -->
 <div class="modal" id="modal">
   <div class="modal-conteudo">
-
     <h2 id="tituloModal">Adicionar modelo</h2>
 
     <input type="hidden" id="modeloId">
@@ -290,27 +266,24 @@ button:hover{filter:brightness(.92)}
     <input id="codigo" placeholder="Ex.: 001">
 
     <label>Descrição da OS</label>
-    <textarea id="descricaoOS" placeholder="Descrição da OS"></textarea>
+    <textarea id="descricaoOS"></textarea>
 
     <label>Descrição da Sub OS</label>
-    <textarea id="descricaoSubOS" placeholder="Descrição da Sub OS"></textarea>
+    <textarea id="descricaoSubOS"></textarea>
 
     <label>Serviço realizado</label>
-    <textarea id="servicoRealizado" placeholder="Serviço realizado"></textarea>
+    <textarea id="servicoRealizado"></textarea>
 
     <div class="modal-acoes">
       <button class="btn-cancelar" onclick="fecharModal()">CANCELAR</button>
       <button class="btn-salvar" onclick="salvarModelo()">SALVAR</button>
     </div>
-
   </div>
 </div>
 
-<!-- ENVIO PARA O APPS SCRIPT -->
 <iframe name="iframeEnvio" id="iframeEnvio" style="display:none"></iframe>
 
-<form id="formEnvio" method="POST" target="iframeEnvio"
-      style="display:none">
+<form id="formEnvio" method="POST" target="iframeEnvio" style="display:none">
   <input type="hidden" name="payload" id="payload">
 </form>
 
@@ -320,21 +293,28 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzgcekGiugXSpSMXiXEggIv
 let modelos = [];
 let fuse = null;
 let operacaoPendente = false;
+let callbackAtual = null;
+let verificacoes = 0;
+let timerVerificacao = null;
+
+document.getElementById("pesquisa").addEventListener("input",filtrarModelos);
 
 function atualizarStatus(texto){
   document.getElementById("status").textContent = texto;
 }
 
 function carregarDados(){
-  atualizarStatus("Carregando biblioteca...");
-
   const anterior = document.getElementById("scriptBiblioteca");
   if(anterior) anterior.remove();
+
+  atualizarStatus("Carregando biblioteca...");
 
   const script = document.createElement("script");
   script.id = "scriptBiblioteca";
 
   window.receberModelosOS = function(resposta){
+    script.remove();
+
     if(!resposta || resposta.sucesso !== true){
       atualizarStatus("Não foi possível carregar a biblioteca.");
       return;
@@ -343,24 +323,41 @@ function carregarDados(){
     modelos = resposta.modelos || [];
 
     fuse = new Fuse(modelos,{
-      keys:[
-        "CODIGO",
-        "DESCRICAO_OS",
-        "DESCRICAO_SUB_OS",
-        "SERVICO_REALIZADO"
-      ],
+      keys:["CODIGO","DESCRICAO_OS","DESCRICAO_SUB_OS","SERVICO_REALIZADO"],
       threshold:0.4,
       ignoreLocation:true
     });
 
-    atualizarStatus(modelos.length + " modelo(s) carregado(s).");
     filtrarModelos();
-    script.remove();
+
+    atualizarStatus(modelos.length + " modelo(s) carregado(s).");
+
+    if(callbackAtual){
+      const encontrado = callbackAtual();
+      if(encontrado){
+        clearTimeout(timerVerificacao);
+        operacaoPendente = false;
+        callbackAtual = null;
+        atualizarStatus("Operação confirmada com sucesso.");
+        return;
+      }
+
+      verificacoes++;
+
+      if(verificacoes < 8){
+        timerVerificacao = setTimeout(carregarDados,1500);
+      }else{
+        operacaoPendente = false;
+        callbackAtual = null;
+        atualizarStatus("Não foi possível confirmar a operação. Confira a planilha.");
+        alert("Não foi possível confirmar a operação. Verifique a planilha antes de tentar novamente.");
+      }
+    }
   };
 
   script.onerror = function(){
-    atualizarStatus("Falha na conexão. Verifique a implantação do Apps Script.");
     script.remove();
+    atualizarStatus("Falha na conexão. Verifique a implantação do Apps Script.");
   };
 
   script.src = API_URL + "?callback=receberModelosOS&t=" + Date.now();
@@ -368,15 +365,9 @@ function carregarDados(){
 }
 
 function escapar(valor){
-  return String(valor ?? "").replace(/[&<>"']/g,function(c){
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[c];
-  });
+  return String(valor ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
 function filtrarModelos(){
@@ -403,61 +394,71 @@ function renderizar(lista){
     const card = document.createElement("div");
     card.className = "card";
 
-    card.innerHTML = `
-      <div class="codigo">CÓDIGO: ${escapar(item.CODIGO || "Sem código")}</div>
+    const codigo = document.createElement("div");
+    codigo.className = "codigo";
+    codigo.textContent = "CÓDIGO: " + (item.CODIGO || "Sem código");
+    card.appendChild(codigo);
 
-      <div class="campo">
-        <strong>Descrição da OS</strong>
-        <div class="conteudo">
-          <div class="valor">${escapar(item.DESCRICAO_OS)}</div>
-          <button class="btn-copiar" onclick="copiarTexto(${JSON.stringify(item.DESCRICAO_OS || "")})">Copiar</button>
-        </div>
-      </div>
+    adicionarCampo(card,"Descrição da OS",item.DESCRICAO_OS);
+    adicionarCampo(card,"Descrição da Sub OS",item.DESCRICAO_SUB_OS);
+    adicionarCampo(card,"Serviço realizado",item.SERVICO_REALIZADO);
 
-      <div class="campo">
-        <strong>Descrição da Sub OS</strong>
-        <div class="conteudo">
-          <div class="valor">${escapar(item.DESCRICAO_SUB_OS)}</div>
-          <button class="btn-copiar" onclick="copiarTexto(${JSON.stringify(item.DESCRICAO_SUB_OS || "")})">Copiar</button>
-        </div>
-      </div>
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
 
-      <div class="campo">
-        <strong>Serviço realizado</strong>
-        <div class="conteudo">
-          <div class="valor">${escapar(item.SERVICO_REALIZADO)}</div>
-          <button class="btn-copiar" onclick="copiarTexto(${JSON.stringify(item.SERVICO_REALIZADO || "")})">Copiar</button>
-        </div>
-      </div>
+    const editar = document.createElement("button");
+    editar.className = "btn-editar";
+    editar.textContent = "EDITAR";
+    editar.onclick = ()=>editarModelo(item);
 
-      <div class="acoes">
-        <button class="btn-editar">EDITAR</button>
-        <button class="btn-excluir">EXCLUIR</button>
-      </div>
-    `;
+    const excluir = document.createElement("button");
+    excluir.className = "btn-excluir";
+    excluir.textContent = "EXCLUIR";
+    excluir.onclick = ()=>excluirModelo(item);
 
-    card.querySelector(".btn-editar").onclick = ()=>editarModelo(item);
-    card.querySelector(".btn-excluir").onclick = ()=>excluirModelo(item);
-
+    acoes.append(editar,excluir);
+    card.appendChild(acoes);
     area.appendChild(card);
   });
 }
 
-function copiarTexto(texto){
-  navigator.clipboard.writeText(texto).then(()=>{
-    atualizarStatus("Texto copiado!");
-    setTimeout(()=>{
-      atualizarStatus(modelos.length + " modelo(s) carregado(s).");
-    },1800);
-  }).catch(()=>{
+function adicionarCampo(card,titulo,texto){
+  const campo = document.createElement("div");
+  campo.className = "campo";
+
+  const strong = document.createElement("strong");
+  strong.textContent = titulo;
+
+  const conteudo = document.createElement("div");
+  conteudo.className = "conteudo";
+
+  const valor = document.createElement("div");
+  valor.className = "valor";
+  valor.textContent = texto || "";
+
+  const copiar = document.createElement("button");
+  copiar.className = "btn-copiar";
+  copiar.textContent = "Copiar";
+  copiar.onclick = ()=>copiarTexto(texto || "");
+
+  conteudo.append(valor,copiar);
+  campo.append(strong,conteudo);
+  card.appendChild(campo);
+}
+
+async function copiarTexto(texto){
+  try{
+    await navigator.clipboard.writeText(texto);
+  }catch(e){
     const campo = document.createElement("textarea");
     campo.value = texto;
     document.body.appendChild(campo);
     campo.select();
     document.execCommand("copy");
     campo.remove();
-    atualizarStatus("Texto copiado!");
-  });
+  }
+
+  atualizarStatus("Texto copiado!");
 }
 
 function novoModelo(){
@@ -484,35 +485,41 @@ function fecharModal(){
   document.getElementById("modal").style.display = "none";
 }
 
-function enviarAcao(dados, mensagem){
+function solicitarSenha(){
+  const senha = prompt("Digite a senha de administrador:");
+  if(senha === null) return null;
+
+  if(senha !== "9293709"){
+    alert("Senha incorreta!");
+    return null;
+  }
+
+  return senha;
+}
+
+function enviarAcao(dados,confirmar){
   if(operacaoPendente){
     alert("Aguarde a operação anterior.");
     return;
   }
 
-  const senha = prompt("Digite a senha de administrador:");
-
+  const senha = solicitarSenha();
   if(senha === null) return;
-
-  if(senha !== "9293709"){
-    alert("Senha incorreta!");
-    return;
-  }
 
   dados.senha = senha;
 
   operacaoPendente = true;
+  verificacoes = 0;
+  callbackAtual = confirmar;
+
   atualizarStatus("Enviando solicitação...");
 
   document.getElementById("payload").value = JSON.stringify(dados);
   document.getElementById("formEnvio").action = API_URL;
   document.getElementById("formEnvio").submit();
 
-  setTimeout(()=>{
-    carregarDados();
-    operacaoPendente = false;
-    atualizarStatus(mensagem + " Verifique a biblioteca e a planilha.");
-  },3500);
+  // Aguarda o Apps Script concluir o POST antes de consultar novamente.
+  setTimeout(carregarDados,1800);
 }
 
 function salvarModelo(){
@@ -529,14 +536,24 @@ function salvarModelo(){
     return;
   }
 
-  const acao = item.ID ? "salvar" : "salvar";
-
+  const idEsperado = item.ID;
   fecharModal();
 
   enviarAcao({
-    acao:acao,
+    acao:"salvar",
     item:item
-  },"Solicitação de salvamento enviada.");
+  },()=>{
+    return modelos.some(m=>
+      idEsperado
+        ? m.ID === idEsperado &&
+          m.CODIGO === item.CODIGO &&
+          m.DESCRICAO_OS === item.DESCRICAO_OS
+        : m.CODIGO === item.CODIGO &&
+          m.DESCRICAO_OS === item.DESCRICAO_OS &&
+          m.DESCRICAO_SUB_OS === item.DESCRICAO_SUB_OS &&
+          m.SERVICO_REALIZADO === item.SERVICO_REALIZADO
+    );
+  });
 }
 
 function excluirModelo(item){
@@ -546,9 +563,9 @@ function excluirModelo(item){
   }
 
   if(!confirm(
-    "Tem certeza que deseja excluir este modelo?\n\nCódigo: " +
+    "CONFIRMAR EXCLUSÃO?\n\nCódigo: " +
     (item.CODIGO || "Sem código") +
-    "\n\nEsta ação não poderá ser desfeita."
+    "\n\nO modelo será removido permanentemente da planilha."
   )){
     return;
   }
@@ -556,7 +573,9 @@ function excluirModelo(item){
   enviarAcao({
     acao:"excluir",
     id:item.ID
-  },"Solicitação de exclusão enviada.");
+  },()=>{
+    return !modelos.some(m=>m.ID === item.ID);
+  });
 }
 
 carregarDados();
